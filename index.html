@@ -1924,9 +1924,37 @@ function qrCanvas(text, target, fg, bg){
 }
 
 /* 分享入口：固定标签地址 + 房号参数 */
-const SHARE_BASE = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@v2.2/index.html';
+/* 分享基址：网页里打开就用当前地址（换托管不用改代码）；装包内（file://）用固定兜底 */
+const SHARE_FALLBACK = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@v2.2/index.html';
+const SHARE_BASE = (function(){
+  try{
+    if (/^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.host))
+      return location.href.split('#')[0].split('?')[0];
+  }catch(e){}
+  return SHARE_FALLBACK;
+})();
+
+/* 装包内（file://）没有域名可用：启动时拉 version.json 里的 web 字段作为分享基址，
+   以后换托管只改 version.json，不用重新打安装包 */
+const SHARE_VERSION_URL = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@v2.2/version.json';
+let SHARE_WEB = '';
+try { SHARE_WEB = localStorage.getItem('ntw.web') || ''; } catch(e){}
+function shareBase(){
+  if (/^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.host)) return SHARE_BASE;
+  return SHARE_WEB || SHARE_FALLBACK;
+}
+function loadShareWeb(){
+  if (/^https?:$/.test(location.protocol)) return;
+  fetch(SHARE_VERSION_URL + '?t=' + Date.now()).then(function(r){ return r.json(); }).then(function(j){
+    if (j && typeof j.web === 'string' && /^https?:\/\//.test(j.web)){
+      SHARE_WEB = j.web;
+      try { localStorage.setItem('ntw.web', j.web); } catch(e){}
+      if (NET.room && $('qr-box') && $('lobby') && $('lobby').classList.contains('active')) renderRoomQR('qr-box', 150);
+    }
+  }).catch(function(){});
+}
 function shareLink(code){
-  return SHARE_BASE + (code ? ('?room=' + encodeURIComponent(code)) : '');
+  return shareBase() + (code ? ('?room=' + encodeURIComponent(code)) : '');
 }
 function renderRoomQR(boxId, size){
   const box = $(boxId);
@@ -3737,6 +3765,7 @@ function fromHash(){
 window.addEventListener('hashchange', function(){ show(fromHash()); });
 renderHomeFan();
 if (!applyRoomParam()) show(fromHash());
+loadShareWeb();
 </script>
 </body>
 </html>
