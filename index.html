@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.6-->
+<!--NTW_APP:0.7-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -584,7 +584,7 @@
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.6 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.7 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -1961,7 +1961,7 @@ function refreshSrcLabel(){
   if (!br) return;
   let s = '';
   try { s = br.getSource() || ''; } catch(e){}
-  $('v-src').textContent = s ? s.replace(/^https?:\/\//, '').slice(0, 28) : '未设置';
+  $('v-src').textContent = s ? s.replace(/^https?:\/\//, '').slice(0, 28) : '内置公网源';
 }
 if (appBridge()){
   $('set-update').style.display = '';
@@ -1976,9 +1976,10 @@ if (appBridge()){
     let cur = '';
     try { cur = appBridge().getSource() || ''; } catch(e){}
     showMask('<h2>更新源</h2>' +
-      '<p class="desc">填发布目录的地址，或其中 index.html 的完整地址。App 用它拉最新网页；' +
-      '同目录若读到 version.json，还会提示更新安装包。留空则只用内置版本。</p>' +
-      '<input class="inp" id="src-in" placeholder="http://192.168.1.5:8080/index.html" value="' + esc(cur) + '">' +
+      '<p class="desc">默认走内置公网源（GitHub + jsDelivr），打开游戏自动检查，不用填。' +
+      '这里的地址是高级覆盖：填了你自己的发布目录（比如局域网 index.html 地址），就只从这里更新，' +
+      '清空即恢复内置源。</p>' +
+      '<input class="inp" id="src-in" placeholder="留空 = 内置公网源" value="' + esc(cur) + '">' +
       '<button class="btn primary" id="btn-src-save">保存并立即更新</button>' +
       '<button class="btn plain" id="btn-src-cancel">取消</button>');
     $('btn-src-save').addEventListener('click', function(){
@@ -1986,8 +1987,8 @@ if (appBridge()){
       try { appBridge().setSource(v); } catch(e){}
       refreshSrcLabel();
       hideMask();
-      toast(v ? '已保存，正在拉取' : '已清空更新源');
-      if (v){ try { appBridge().checkNow(); } catch(e){} }
+      toast(v ? '已保存，正在拉取' : '已回到内置公网源');
+      try { appBridge().checkNow(); } catch(e){}
     });
     $('btn-src-cancel').addEventListener('click', hideMask);
   });
