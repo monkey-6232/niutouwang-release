@@ -1,0 +1,3337 @@
+<!DOCTYPE html>
+<!--NTW_APP:0.6-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2A1C14">
+<title>牛头王 · 手机版</title>
+<style>
+:root{
+    --cw: 66px;
+    --ch: 92px;
+    --cwm: 48px;
+    --chm: 67px;
+    --gap: 6px;
+    --wood: #2A1C14;
+    --wood2: #3A281C;
+    --paper: #FFFDF7;
+    --ink: #24190F;
+    --cream: #EFE0BE;
+    --head: #FFF6E2;
+    --sub: #B79A6B;
+    --dim: #8A7358;
+    --gold: #FFD24A;
+    --orange: #F5A31B;
+    --red: #D8342A;
+    --line: rgba(255,209,74,.20);
+    --panel: rgba(255,246,228,.055);
+    --accent: #D8342A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    color:var(--cream);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;
+    background:
+      radial-gradient(120% 62% at 50% -8%, rgba(245,163,27,.20), rgba(245,163,27,0) 62%),
+      repeating-linear-gradient(90deg, #33221A 0 27px, #2B1D14 27px 28px, #3A281C 28px 55px, #291C13 55px 56px),
+      var(--wood);
+    background-attachment:fixed;
+  }
+
+  #app{
+    position:relative;
+    max-width:480px;margin:0 auto;
+    height:100vh;height:100dvh;
+    overflow:hidden;
+  }
+  .screen{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;
+    padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .screen.on{display:flex;}
+
+  /* ===== 通用按钮 ===== */
+  .btn{
+    border:1.5px solid rgba(255,209,74,.34);background:rgba(255,246,228,.06);color:var(--cream);
+    border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;
+    font-family:inherit;letter-spacing:.5px;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{
+    background:linear-gradient(180deg,#FFB23C,#E8871A);
+    color:#2A1C14;border-color:var(--gold);
+    box-shadow:0 3px 0 #8A4B0F, 0 6px 14px rgba(0,0,0,.34);
+  }
+  .btn.primary:active{box-shadow:0 1px 0 #8A4B0F;transform:translateY(2px);}
+  .btn.plain{background:rgba(255,246,228,.05);color:var(--cream);border-color:var(--line);}
+  .btn[disabled]{opacity:.42;box-shadow:none;}
+  .btn.wide{width:100%;padding:14px;font-size:16px;}
+
+  /* ===== 主界面 ===== */
+  .home{padding:0 22px;}
+  .home-top{
+    flex:0 0 auto;padding-top:14px;display:flex;justify-content:center;gap:8px;
+    font-size:11px;color:var(--sub);letter-spacing:1px;
+  }
+  .home-top .pill{
+    border:1px solid rgba(255,209,74,.26);border-radius:999px;padding:4px 11px;
+    background:rgba(0,0,0,.16);
+  }
+  .home-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  .home-brand{
+    font-size:44px;font-weight:900;letter-spacing:6px;margin:8px 0 0;line-height:1.05;
+    color:#FFF9EC;
+    text-shadow:
+      -2.5px -2.5px 0 #6B3A10, 2.5px -2.5px 0 #6B3A10,
+      -2.5px 2.5px 0 #6B3A10, 2.5px 2.5px 0 #6B3A10,
+      0 5px 0 #4A2708, 0 10px 18px rgba(0,0,0,.55);
+  }
+  .home-en{
+    margin:2px 0 0;font-size:11px;letter-spacing:4px;color:var(--gold);opacity:.85;font-weight:700;
+  }
+  .mascot{width:190px;height:152px;margin:10px 0 2px;}
+  .mascot svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));}
+  .home-sub{font-size:12px;color:var(--cream);opacity:.82;letter-spacing:.5px;margin:6px 0 0;text-align:center;}
+  .home-sub b{color:var(--gold);}
+  .fan{position:relative;width:100%;height:118px;margin:16px 0 0;}
+  .fan .card{--cw:62px;--ch:88px;}
+  .fan .fan-slot{
+    position:absolute;left:50%;top:8px;margin-left:-31px;
+    transform-origin:50% 92%;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));
+  }
+  .fan .fan-slot:nth-child(1){transform:translateX(-96px) rotate(-13deg) translateY(12px);}
+  .fan .fan-slot:nth-child(2){transform:translateX(-48px) rotate(-6.5deg) translateY(3px);}
+  .fan .fan-slot:nth-child(3){transform:translateY(0);}
+  .fan .fan-slot:nth-child(4){transform:translateX(48px) rotate(6.5deg) translateY(3px);}
+  .fan .fan-slot:nth-child(5){transform:translateX(96px) rotate(13deg) translateY(12px);}
+  .home-menu{width:100%;display:flex;flex-direction:column;gap:11px;margin-top:20px;}
+  .home-btn{
+    width:100%;padding:16px;border-radius:15px;border:1.5px solid rgba(255,209,74,.34);
+    background:rgba(255,246,228,.06);font-size:17px;font-weight:800;font-family:inherit;color:var(--cream);
+    letter-spacing:3px;position:relative;
+  }
+  .home-btn.solid{
+    background:linear-gradient(180deg,#FFB23C,#E8871A);
+    color:#2A1C14;border-color:var(--gold);
+    box-shadow:0 5px 0 #8A4B0F, 0 10px 20px rgba(0,0,0,.4);
+    text-shadow:0 1px 0 rgba(255,232,168,.55);
+  }
+  .home-btn.solid::after{
+    content:'';position:absolute;inset:4px;border-radius:11px;
+    border:2px solid rgba(255,236,180,.55);pointer-events:none;
+  }
+  .home-btn:active{transform:translateY(2px);}
+  .home-btn.solid:active{box-shadow:0 2px 0 #8A4B0F;}
+  .home-foot{flex:0 0 auto;text-align:center;font-size:10.5px;color:var(--dim);padding:12px 0 6px;letter-spacing:1px;}
+
+  /* ===== 二级页头部 ===== */
+  .navbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 2px 12px;}
+  .navbar .back{
+    width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,209,74,.26);
+    background:rgba(0,0,0,.22);font-size:20px;line-height:1;color:var(--cream);font-family:inherit;
+    display:flex;align-items:center;justify-content:center;padding-bottom:2px;
+  }
+  .navbar h1{margin:0;font-size:17px;font-weight:800;letter-spacing:2px;color:var(--head);}
+
+  /* ===== 模式选择 ===== */
+  .mode-list{display:flex;flex-direction:column;gap:12px;padding:4px 2px;}
+  .mode-card{
+    text-align:left;background:var(--panel);border:1px solid rgba(255,209,74,.18);
+    border-radius:16px;padding:18px;font-family:inherit;color:var(--cream);position:relative;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .mode-card:active{transform:scale(.99);background:rgba(255,246,228,.09);}
+  .mode-card .t{display:block;font-size:19px;font-weight:900;letter-spacing:2px;margin-bottom:7px;color:var(--head);}
+  .mode-card .d{display:block;font-size:12px;color:var(--sub);line-height:1.65;max-width:90%;}
+  .mode-card .badge{
+    position:absolute;right:14px;top:16px;font-size:10px;font-weight:700;
+    padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.3);color:var(--dim);
+  }
+  .mode-hint{padding:14px 4px;font-size:11px;color:var(--dim);line-height:1.8;}
+
+  /* ===== 单机设置 ===== */
+  .form{display:flex;flex-direction:column;gap:18px;padding:6px 2px;}
+  .field .label{font-size:12px;color:var(--sub);margin-bottom:9px;letter-spacing:1.5px;}
+  .opt-row{display:flex;gap:8px;}
+  .opt{
+    flex:1;text-align:center;border:1px solid rgba(255,209,74,.2);border-radius:11px;
+    padding:12px 4px;font-size:13px;color:var(--sub);background:rgba(0,0,0,.18);font-family:inherit;
+  }
+  .opt.on{
+    border-color:var(--gold);color:#2A1C14;font-weight:800;
+    background:linear-gradient(180deg,#FFC459,#F0A02A);
+    box-shadow:0 3px 0 #8A4B0F;
+  }
+  .form .start{width:100%;padding:15px;font-size:16px;margin-top:6px;}
+
+  /* ===== 联机 ===== */
+  .online-box{
+    background:var(--panel);border:1px solid rgba(255,209,74,.18);border-radius:16px;
+    padding:18px;display:flex;flex-direction:column;gap:12px;
+  }
+  .room-in{
+    width:100%;padding:13px 14px;border:1px solid rgba(255,209,74,.24);border-radius:11px;
+    font-family:inherit;font-size:20px;font-weight:800;letter-spacing:8px;text-align:center;
+    color:var(--head);background:rgba(0,0,0,.28);
+  }
+  .room-in::placeholder{color:var(--dim);letter-spacing:4px;font-weight:500;}
+  .online-box .btn{padding:12px;font-size:14px;}
+  .online-tip{font-size:11px;color:var(--dim);line-height:1.8;padding:14px 4px;}
+
+  /* ===== 设置列表 ===== */
+  .list{background:var(--panel);border:1px solid rgba(255,209,74,.18);border-radius:14px;overflow:hidden;}
+  .list-item{
+    width:100%;display:flex;align-items:center;justify-content:space-between;
+    padding:15px 16px;background:transparent;border:none;border-bottom:1px solid rgba(255,209,74,.12);
+    font-family:inherit;font-size:15px;color:var(--cream);text-align:left;
+  }
+  .list-item:last-child{border-bottom:none;}
+  .list-item .v{font-size:13px;color:var(--sub);}
+  .list-item:active{background:rgba(255,246,228,.06);}
+
+  /* ===== 对局 ===== */
+  .game{display:none;flex-direction:column;gap:6px;}
+  .game.on{display:flex;}
+  .hdr{display:flex;align-items:center;gap:6px;padding:4px 2px 0;}
+  .hdr .meta{flex:1;font-size:12px;color:var(--sub);text-align:left;}
+  .hdr .meta b{color:var(--gold);font-size:13px;}
+  .hdr .back{
+    width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,209,74,.24);
+    background:rgba(0,0,0,.22);font-size:17px;line-height:1;color:var(--cream);font-family:inherit;
+    display:flex;align-items:center;justify-content:center;padding-bottom:2px;
+  }
+  .hdr .btn.quiet{background:transparent;border-color:rgba(255,209,74,.18);color:var(--sub);padding:5px 9px;font-size:12px;}
+
+  .scores{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;}
+  .scores::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:5px;
+    background:rgba(0,0,0,.24);border:1px solid rgba(255,209,74,.16);border-radius:999px;
+    padding:4px 9px;font-size:12px;color:var(--sub);
+  }
+  .chip b{color:var(--head);font-size:13px;}
+  .chip.me{border-color:var(--gold);background:rgba(245,163,27,.16);}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,209,74,.35);}
+  .chip.me .dot{background:var(--gold);box-shadow:0 0 6px rgba(255,210,74,.8);}
+  .chip .cnt{font-size:10px;color:var(--dim);}
+  .chip .rb{
+    font-size:10px;font-weight:800;line-height:1;letter-spacing:0;
+    color:#8E7C63;background:rgba(255,255,255,.07);
+    border-radius:999px;padding:2px 5px;transition:background .18s,color .18s;
+  }
+  .chip .rb.w1{color:#3A2508;background:#FFD24A;}
+  .chip .rb.w2{color:#FFF;background:#E8842A;}
+  .chip .rb.w3{color:#FFF;background:#D8342A;box-shadow:0 0 7px rgba(216,52,42,.65);}
+  .taken-grid{display:flex;flex-wrap:wrap;gap:6px;--cw:42px;--ch:58px;margin:0 0 8px;}
+
+  .board{
+    flex:0 0 auto;display:flex;flex-direction:column;gap:7px;
+    padding:7px;border-radius:14px;
+    background:linear-gradient(180deg, rgba(74,51,35,.9), rgba(44,29,19,.94));
+    border:1px solid rgba(255,209,74,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.34);
+  }
+  .row{
+    position:relative;display:flex;gap:4px;align-items:center;
+    height:var(--ch);padding:0 4px;border-radius:9px;
+    background:rgba(0,0,0,.2);
+    box-shadow:inset 0 0 0 1px rgba(255,209,74,.08);
+    transition:background .18s,box-shadow .18s;
+  }
+  .row.empty{background:rgba(0,0,0,.28);}
+  .row.target{background:rgba(216,52,42,.16);box-shadow:inset 0 0 0 2px var(--red);}
+  .row.choosable{box-shadow:inset 0 0 0 2px rgba(255,210,74,.75);cursor:pointer;}
+  .row.full{background:rgba(216,52,42,.10);}
+  .row .slot{
+    flex:0 0 auto;width:var(--cw);height:var(--ch);border-radius:7px;
+    background:rgba(255,246,228,.05);box-shadow:inset 0 0 0 1px rgba(255,209,74,.13);
+  }
+
+  .strip{
+    flex:0 0 auto;margin-top:auto;display:flex;gap:8px;justify-content:center;align-items:flex-end;
+    min-height:14px;padding:2px 4px;
+  }
+  .strip .card{--cw:var(--cwm);--ch:var(--chm);}
+  .strip .slotbox{display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .2s,transform .2s;}
+  .strip .slotbox.live{transform:translateY(-5px);}
+  .strip .slotbox.live .card{box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.4);}
+  .strip .slotbox.done{opacity:.22;}
+  .strip .slotbox .who{font-size:10px;color:var(--sub);white-space:nowrap;}
+  .strip .placeholder{font-size:12px;color:var(--dim);padding:10px 0;}
+
+  .hand{
+    flex:0 0 auto;margin-top:8px;
+    display:grid;grid-template-columns:repeat(5,var(--cw));
+    gap:calc(var(--gap) + 1px);justify-content:center;
+    padding:8px 0 4px;
+  }
+  .hand .card{cursor:pointer;transition:transform .16s,box-shadow .16s;}
+  .hand .card.sel{
+    transform:translateY(-10px);
+    box-shadow:0 0 0 2.5px var(--gold),0 10px 20px rgba(0,0,0,.5);
+  }
+
+  /* ===== 卡牌（盒装实物规格） ===== */
+  .card{
+    position:relative;flex:0 0 auto;width:var(--cw);height:var(--ch);
+    border-radius:8px;overflow:hidden;
+    background:linear-gradient(170deg,#FFFDF8,#F6EEDC 62%,#F1E6CF);
+    box-shadow:0 2px 4px rgba(0,0,0,.42), inset 0 0 0 1px rgba(150,118,74,.28);
+  }
+  .card .cb{
+    position:absolute;top:0;left:0;right:0;height:calc(var(--ch) * .052);
+    background:#7E9A6B;
+  }
+  .card .cn{
+    position:absolute;left:calc(var(--cw) * .085);top:calc(var(--ch) * .062);
+    font-size:calc(var(--cw) * .16);font-weight:800;line-height:1;
+    color:#9C8A6C;font-variant-numeric:tabular-nums;
+  }
+  .card .num{
+    position:absolute;left:0;right:0;top:calc(var(--ch) * .29);
+    text-align:center;font-size:calc(var(--cw) * .45);font-weight:900;line-height:1;
+    color:var(--ink);letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  }
+  .card .bl{
+    position:absolute;left:0;right:0;bottom:calc(var(--ch) * .07);
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;
+    gap:calc(var(--cw) * .022);padding:0 calc(var(--cw) * .09);
+  }
+  .card .bl svg{width:calc(var(--cw) * .155);height:calc(var(--cw) * .155);display:block;flex:0 0 auto;}
+  .card .warn{
+    position:absolute;top:0;right:0;width:calc(var(--cw) * .33);height:calc(var(--cw) * .33);
+    background:var(--red);clip-path:polygon(100% 0,0 0,100% 100%);
+    display:flex;justify-content:flex-end;align-items:flex-start;
+    padding:calc(var(--cw) * .045) calc(var(--cw) * .075) 0 0;
+    font-size:calc(var(--cw) * .12);font-weight:900;line-height:1;color:#FFF;
+  }
+  .card.b1 .cb{background:#7E9A6B;} .card.b1 .bl{color:#7E9A6B;}
+  .card.b2 .cb{background:#4B8BD6;} .card.b2 .bl{color:#4B8BD6;}
+  .card.b3 .cb{background:#D99A2B;} .card.b3 .bl{color:#D99A2B;}
+  .card.b5 .cb{background:#C2553F;} .card.b5 .bl{color:#C2553F;}
+  .card.b7 .cb{background:#7C3FB0;} .card.b7 .bl{color:#7C3FB0;}
+  .card.pop{animation:pop .26s ease-out;}
+  @keyframes pop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+  .ghost{position:fixed;z-index:60;pointer-events:none;}
+  .ghost .card{box-shadow:0 10px 22px rgba(0,0,0,.5);}
+
+  .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 2px 0;}
+  .bar .hint{flex:1;font-size:12px;color:var(--cream);opacity:.78;line-height:1.4;}
+  .bar .btn{padding:11px 22px;font-size:15px;}
+
+  /* ===== 弹层输入框 ===== */
+  .inp{
+    width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;
+    border:1px solid rgba(255,209,74,.22);border-radius:11px;font-size:15px;
+    background:rgba(0,0,0,.28);color:var(--head);outline:none;
+  }
+  .inp:focus{border-color:var(--gold);}
+
+  /* ===== 弹层 ===== */
+  .mask{
+    position:fixed;inset:0;z-index:80;background:rgba(14,9,5,.62);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .mask.on{opacity:1;pointer-events:auto;}
+  .panel{
+    width:100%;max-width:340px;border-radius:18px;
+    padding:20px 18px;
+    background:linear-gradient(180deg,#33231A,#291B13);
+    border:1px solid rgba(255,209,74,.28);
+    box-shadow:0 24px 60px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
+    transform:translateY(8px);transition:transform .2s;
+    max-height:82vh;overflow-y:auto;
+  }
+  .mask.on .panel{transform:none;}
+  .panel h2{margin:0 0 4px;font-size:18px;color:var(--head);letter-spacing:1px;}
+  .panel .desc{font-size:12px;color:var(--sub);line-height:1.75;margin:0 0 14px;}
+  .panel .btn{width:100%;margin-top:10px;padding:12px;font-size:15px;}
+  .panel .btn.plain{background:rgba(255,246,228,.05);color:var(--cream);border-color:var(--line);}
+  .rank{margin:6px 0 0;padding:0;list-style:none;}
+  .rank li{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,209,74,.12);font-size:14px;}
+  .rank li:last-child{border-bottom:none;}
+  .rank .v{font-variant-numeric:tabular-nums;color:var(--sub);}
+  .rank .v b{color:var(--head);font-size:16px;}
+  .rank li.me .nm{font-weight:800;color:var(--gold);}
+  .rank .tagline{font-size:11px;color:var(--dim);margin-left:6px;}
+  .rules{font-size:13px;line-height:1.9;color:#DCCBAE;}
+  .rules b{color:var(--gold);}
+
+  .share-grid{display:flex;gap:10px;margin:16px 0 4px;}
+  .share-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;
+    background:rgba(255,246,228,.05);border:1px solid rgba(255,209,74,.18);border-radius:14px;padding:16px 6px;
+    font-family:inherit;font-size:12px;color:var(--sub);
+  }
+  .share-item:active{background:rgba(255,246,228,.09);}
+  .share-ico{
+    width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:#fff;font-weight:800;
+  }
+  .share-ico.wx{background:#3eb575;}
+  .share-ico.qq{background:#12b7f5;}
+  .share-ico.link{background:#8b95a3;}
+
+  .toast{
+    position:fixed;left:50%;bottom:22%;transform:translateX(-50%);
+    background:rgba(24,15,9,.94);color:var(--head);font-size:13px;
+    border:1px solid rgba(255,209,74,.3);
+    padding:9px 15px;border-radius:999px;z-index:90;
+    opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;
+  }
+  .toast.on{opacity:1;}
+
+  /* ===== 联机：房间与大厅 ===== */
+  .netline{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);}
+  .netline i{width:7px;height:7px;border-radius:50%;background:rgba(255,209,74,.3);display:block;}
+  .netline i.on{background:#4CC97B;box-shadow:0 0 6px rgba(76,201,123,.8);}
+  .netline i.wait{background:#E0A63A;}
+  .netline i.off{background:var(--red);}
+
+  .lobby-box{
+    background:var(--panel);border:1px solid rgba(255,209,74,.18);border-radius:14px;
+    padding:14px;margin-bottom:10px;
+  }
+  .lobby-box .label{font-size:12px;color:var(--sub);letter-spacing:1.5px;margin-bottom:8px;}
+  .code-big{
+    font-size:36px;font-weight:900;letter-spacing:12px;text-align:center;padding:2px 0 8px;
+    color:var(--gold);text-shadow:0 3px 0 #6B3A10,0 6px 14px rgba(0,0,0,.5);
+    font-variant-numeric:tabular-nums;
+  }
+  .lobby-actions{display:flex;gap:8px;}
+  .lobby-actions .btn{flex:1;padding:10px;font-size:13px;}
+  .plist{display:flex;flex-direction:column;gap:9px;}
+  .prow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--cream);}
+  .prow .pdot{width:7px;height:7px;border-radius:50%;background:rgba(255,209,74,.3);}
+  .prow.me .pdot{background:#4CC97B;}
+  .prow .pname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .prow .tag{font-size:10px;color:var(--sub);background:rgba(0,0,0,.28);border-radius:6px;padding:2px 6px;}
+  .prow .tag.you{color:#2A1C14;background:var(--gold);font-weight:800;}
+  .lobby-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;}
+  .lobby-foot .label{font-size:12px;color:var(--sub);letter-spacing:1.5px;}
+  .name-in{
+    width:100%;padding:13px 14px;border:1px solid rgba(255,209,74,.22);border-radius:11px;
+    font-family:inherit;font-size:15px;color:var(--head);background:rgba(0,0,0,.28);
+  }
+  .name-in::placeholder{color:var(--dim);}
+  .lobby-tip{font-size:11px;color:var(--dim);text-align:center;line-height:1.7;}
+
+  .card.back{
+    background:linear-gradient(160deg,#5B4A9E 0%,#4B3A8C 45%,#3B2D70 100%) !important;
+    box-shadow:0 2px 4px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .card.back .cb,.card.back .cn,.card.back .num,.card.back .bl,.card.back .warn{display:none;}
+  .card.back::after{
+    content:'';position:absolute;inset:calc(var(--cw) * .12);
+    border-radius:calc(var(--cw) * .1);
+    border:1.5px solid rgba(242,194,48,.55);
+    background:
+      radial-gradient(circle at 26% 24%, #F2C230 0 calc(var(--cw) * .035), transparent calc(var(--cw) * .04)),
+      radial-gradient(circle at 74% 62%, #F2C230 0 calc(var(--cw) * .028), transparent calc(var(--cw) * .033)),
+      radial-gradient(circle at 38% 84%, #F2C230 0 calc(var(--cw) * .022), transparent calc(var(--cw) * .027));
+  }
+  .card.wait{
+    background:rgba(255,253,247,.10) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,209,74,.22);
+    color:var(--dim);font-size:calc(var(--cw) * .34);font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card.wait .cb,.card.wait .cn,.card.wait .num,.card.wait .bl,.card.wait .warn{display:none;}
+  .roomchip{
+    font-size:11px;color:var(--gold);background:rgba(0,0,0,.3);
+    border:1px solid rgba(255,209,74,.24);border-radius:8px;padding:3px 8px;letter-spacing:2px;
+    font-variant-numeric:tabular-nums;
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <symbol id="bi" viewBox="0 0 24 24">
+    <path d="M6.6 9.2C4.9 7.9 2.4 7.3 1 8.2c.5 1.9 2.7 3 4.9 3.1z" fill="currentColor"/>
+    <path d="M17.4 9.2c1.7-1.3 4.2-1.9 5.6-1-.5 1.9-2.7 3-4.9 3.1z" fill="currentColor"/>
+    <path d="M7.2 7.9h9.6c1.9 0 3.4 1.5 3.4 3.4v3.6c0 3.2-2.6 5.8-5.8 5.8H9.6c-3.2 0-5.8-2.6-5.8-5.8v-3.6c0-1.9 1.5-3.4 3.4-3.4z" fill="currentColor"/>
+    <circle cx="9.5" cy="12" r="1.2" fill="#FAF3E4"/><circle cx="14.5" cy="12" r="1.2" fill="#FAF3E4"/>
+    <rect x="9.2" y="15.2" width="5.6" height="3.2" rx="1.6" fill="#FAF3E4"/>
+  </symbol>
+</svg>
+<div id="app">
+
+  <!-- ===== 主界面 ===== -->
+  <section class="screen home on" id="s-home">
+    <div class="home-top">
+      <span class="pill">8+</span><span class="pill">2–5 人</span><span class="pill">20–30 分钟</span>
+    </div>
+    <div class="home-mid">
+      <h1 class="home-brand">牛头王</h1>
+      <p class="home-en">6 NIMMT!</p>
+      <div class="mascot">
+        <svg viewBox="0 0 250 200">
+          <g fill="none" stroke-linecap="round">
+            <path d="M88 64 C72 52 54 46 38 40" stroke="#7A3A12" stroke-width="30"/>
+            <path d="M162 64 C178 52 196 46 212 40" stroke="#7A3A12" stroke-width="30"/>
+            <path d="M88 64 C72 52 54 46 38 40" stroke="#EFE3CC" stroke-width="19"/>
+            <path d="M162 64 C178 52 196 46 212 40" stroke="#EFE3CC" stroke-width="19"/>
+          </g>
+          <ellipse cx="52" cy="100" rx="16" ry="10" fill="#E08A10" stroke="#7A3A12" stroke-width="4.5" transform="rotate(-18 52 100)"/>
+          <ellipse cx="198" cy="100" rx="16" ry="10" fill="#E08A10" stroke="#7A3A12" stroke-width="4.5" transform="rotate(18 198 100)"/>
+          <path d="M84 62 H166 C181 62 192 73 192 88 V116 C192 150 166 176 132 176 H118 C84 176 58 150 58 116 V88 C58 73 69 62 84 62 Z"
+                fill="#FFC24A" stroke="#7A3A12" stroke-width="5.5" stroke-linejoin="round"/>
+          <circle cx="102" cy="104" r="12" fill="#2E241B"/><circle cx="148" cy="104" r="12" fill="#2E241B"/>
+          <circle cx="106" cy="100" r="4" fill="#FFF"/><circle cx="152" cy="100" r="4" fill="#FFF"/>
+          <path d="M104 130 H146 C153 130 158 135 158 142 V146 C158 159 148 169 135 169 H115 C102 169 92 159 92 146 V142 C92 135 97 130 104 130 Z"
+                fill="#D8342A" stroke="#7A3A12" stroke-width="4"/>
+          <ellipse cx="113" cy="147" rx="5" ry="6.5" fill="#7A3A12"/>
+          <ellipse cx="137" cy="147" rx="5" ry="6.5" fill="#7A3A12"/>
+          <path d="M113 170 A12 12 0 0 0 137 170" fill="none" stroke="#FFD24A" stroke-width="5" stroke-linecap="round"/>
+          <path d="M34 148 l4.5 11 11 4.5 -11 4.5 -4.5 11 -4.5 -11 -11 -4.5 11 -4.5 z" fill="#FFD24A" opacity=".9"/>
+          <path d="M218 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#FFD24A" opacity=".75"/>
+        </svg>
+      </div>
+      <p class="home-sub">104 张牌 · 四行牌堆 · 谁的牛头先到 <b>66</b> 谁输</p>
+      <div class="fan" id="home-fan"></div>
+      <div class="home-menu">
+        <button class="home-btn solid" id="go-mode">开始游戏</button>
+        <button class="home-btn" id="go-settings">设 置</button>
+      </div>
+    </div>
+    <div class="home-foot">v0.5 · 盒装桌游皮肤</div>
+  </section>
+
+  <!-- ===== 模式选择 ===== -->
+  <section class="screen" id="s-mode">
+    <div class="navbar">
+      <button class="back" data-back="home">‹</button>
+      <h1>开始游戏</h1>
+    </div>
+    <div class="mode-list">
+      <button class="mode-card" id="go-single">
+        <span class="t">单机</span>
+        <span class="d">和电脑对战，2–5 人开局。规则完整，先熟悉手感。</span>
+      </button>
+      <button class="mode-card" id="go-online">
+        <span class="t">联机</span>
+        <span class="d">2–5 人同桌，凭 4 位房号进房。P2P 直连，不用服务器，也不用注册账号。</span>
+      </button>
+    </div>
+    <div class="mode-hint">一个人建房拿到房号，其他人在自己手机上输入房号即可同桌。牌局由房主手机裁决，有人掉线会自动托管。</div>
+  </section>
+
+  <!-- ===== 单机设置 ===== -->
+  <section class="screen" id="s-setup">
+    <div class="navbar">
+      <button class="back" data-back="mode">‹</button>
+      <h1>单机</h1>
+    </div>
+    <div class="form">
+      <div class="field">
+        <div class="label">人数</div>
+        <div class="opt-row" id="opt-players">
+          <button class="opt" data-n="2">2 人</button>
+          <button class="opt" data-n="3">3 人</button>
+          <button class="opt on" data-n="4">4 人</button>
+          <button class="opt" data-n="5">5 人</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">难度</div>
+        <div class="opt-row" id="opt-level">
+          <button class="opt" data-l="easy">简单</button>
+          <button class="opt on" data-l="normal">普通</button>
+          <button class="opt" data-l="hard">困难</button>
+        </div>
+      </div>
+      <button class="btn primary start" id="btn-start">开始对局</button>
+    </div>
+  </section>
+
+  <!-- ===== 联机 ===== -->
+  <section class="screen" id="s-online">
+    <div class="navbar">
+      <button class="back" data-back="mode">‹</button>
+      <h1>联机</h1>
+    </div>
+    <div class="online-box">
+      <div>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px;letter-spacing:1px;">房间号</div>
+        <input class="room-in" id="room-code" maxlength="4" autocapitalize="characters" autocomplete="off"
+               placeholder="输入或留空" style="text-transform:uppercase;">
+      </div>
+      <button class="btn primary" id="btn-create-room">创建房间</button>
+      <button class="btn" id="btn-join-room">加入房间</button>
+      <div class="netline" style="justify-content:center;"><i id="net-dot-2"></i><span id="net-text-2">未连接</span></div>
+    </div>
+    <div class="online-tip">房主一人算牌局，客人只做展示，不需要服务器。房间号由房主生成，发给朋友即可。牌桌上的手牌只发给本人，别人收到的只有张数。</div>
+  </section>
+
+  <!-- ===== 设置 ===== -->
+  <section class="screen" id="s-settings">
+    <div class="navbar">
+      <button class="back" data-back="home">‹</button>
+      <h1>设置</h1>
+    </div>
+    <div class="list">
+      <button class="list-item" id="set-speed"><span>动画速度</span><span class="v" id="v-speed">1×</span></button>
+      <button class="list-item" id="set-level"><span>默认难度</span><span class="v" id="v-level">普通</span></button>
+      <button class="list-item" id="set-rules"><span>规则说明</span><span class="v">›</span></button>
+      <button class="list-item" id="set-share"><span>分享游戏</span><span class="v">›</span></button>
+      <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
+      <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
+    </div>
+    <div class="mode-hint">网页 v0.6 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+  </section>
+
+  <!-- ===== 房间大厅 ===== -->
+  <section class="screen" id="s-lobby">
+    <div class="navbar">
+      <button class="back" id="btn-leave-room">‹</button>
+      <h1>房间</h1>
+      <span class="spacer" style="flex:1"></span>
+      <span class="netline"><i id="net-dot"></i><span id="net-text">连接中</span></span>
+    </div>
+    <div class="lobby-box">
+      <div class="label">房间号</div>
+      <div class="code-big" id="lobby-code">····</div>
+      <div class="lobby-actions">
+        <button class="btn" id="btn-copy-code">复制房号</button>
+        <button class="btn" id="btn-invite">邀请好友</button>
+      </div>
+    </div>
+    <div class="lobby-box">
+      <div class="label">玩家 <b id="lobby-count">1</b>/5</div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="lobby-foot">
+      <div class="label">你的昵称</div>
+      <input class="name-in" id="name-in" maxlength="8" placeholder="给自己起个名字">
+      <button class="btn primary wide" id="btn-lobby-action">等待玩家加入</button>
+      <div class="lobby-tip" id="lobby-tip">至少 2 人才能开局，最多 5 人</div>
+    </div>
+  </section>
+
+  <!-- ===== 对局 ===== -->
+  <section class="screen game" id="s-game">
+    <div class="hdr">
+      <button class="back" id="btn-home">‹</button>
+      <span class="meta">第 <b id="hdr-round">1</b> 轮 · 本回合 <b id="hdr-turn">1</b>/10</span>
+      <span class="roomchip" id="hdr-room" style="display:none">----</span>
+      <button class="btn quiet" id="btn-speed">1×</button>
+    </div>
+    <div class="scores" id="scores"></div>
+    <div class="board" id="board"></div>
+    <div class="strip" id="strip"></div>
+    <div class="hand" id="hand"></div>
+    <div class="bar">
+      <span class="hint" id="hint">选一张手牌，再点「出牌」</span>
+      <button class="btn primary" id="btn-play" disabled>出牌</button>
+    </div>
+  </section>
+</div>
+
+<div class="mask" id="mask"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="text/plain" id="ntwSecp">
+/*! noble-secp256k1 - MIT License (c) 2019 Paul Miller (paulmillr.com) */
+/**
+ * 5KB JS implementation of secp256k1 ECDSA / Schnorr signatures & ECDH.
+ * Compliant with RFC6979 & BIP340.
+ * @module
+ */
+/**
+ * Curve params. secp256k1 is short weierstrass / koblitz curve. Equation is y² == x³ + ax + b.
+ * * P = `2n**256n-2n**32n-2n**977n` // field over which calculations are done
+ * * N = `2n**256n - 0x14551231950b75fc4402da1732fc9bebfn` // group order, amount of curve points
+ * * h = `1n` // cofactor
+ * * a = `0n` // equation param
+ * * b = `7n` // equation param
+ * * Gx, Gy are coordinates of Generator / base point
+ */
+const secp256k1_CURVE = {
+    p: 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn,
+    n: 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n,
+    h: 1n,
+    a: 0n,
+    b: 7n,
+    Gx: 0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,
+    Gy: 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n,
+};
+const { p: P, n: N, Gx, Gy, b: _b } = secp256k1_CURVE;
+const L = 32; // field / group byte length
+const L2 = 64;
+const lengths = {
+    publicKey: L + 1,
+    publicKeyUncompressed: L2 + 1,
+    signature: L2,
+    seed: L + L / 2,
+};
+// Helpers and Precomputes sections are reused between libraries
+// ## Helpers
+// ----------
+const captureTrace = (...args) => {
+    if ('captureStackTrace' in Error && typeof Error.captureStackTrace === 'function') {
+        Error.captureStackTrace(...args);
+    }
+};
+const err = (message = '') => {
+    const e = new Error(message);
+    captureTrace(e, err);
+    throw e;
+};
+const isBig = (n) => typeof n === 'bigint'; // is big integer
+const isStr = (s) => typeof s === 'string'; // is string
+const isBytes = (a) => a instanceof Uint8Array || (ArrayBuffer.isView(a) && a.constructor.name === 'Uint8Array');
+/** Asserts something is Uint8Array. */
+const abytes = (value, length, title = '') => {
+    const bytes = isBytes(value);
+    const len = value?.length;
+    const needsLen = length !== undefined;
+    if (!bytes || (needsLen && len !== length)) {
+        const prefix = title && `"${title}" `;
+        const ofLen = needsLen ? ` of length ${length}` : '';
+        const got = bytes ? `length=${len}` : `type=${typeof value}`;
+        err(prefix + 'expected Uint8Array' + ofLen + ', got ' + got);
+    }
+    return value;
+};
+/** create Uint8Array */
+const u8n = (len) => new Uint8Array(len);
+const padh = (n, pad) => n.toString(16).padStart(pad, '0');
+const bytesToHex = (b) => Array.from(abytes(b))
+    .map((e) => padh(e, 2))
+    .join('');
+const C = { _0: 48, _9: 57, A: 65, F: 70, a: 97, f: 102 }; // ASCII characters
+const _ch = (ch) => {
+    if (ch >= C._0 && ch <= C._9)
+        return ch - C._0; // '2' => 50-48
+    if (ch >= C.A && ch <= C.F)
+        return ch - (C.A - 10); // 'B' => 66-(65-10)
+    if (ch >= C.a && ch <= C.f)
+        return ch - (C.a - 10); // 'b' => 98-(97-10)
+    return;
+};
+const hexToBytes = (hex) => {
+    const e = 'hex invalid';
+    if (!isStr(hex))
+        return err(e);
+    const hl = hex.length;
+    const al = hl / 2;
+    if (hl % 2)
+        return err(e);
+    const array = u8n(al);
+    for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
+        // treat each char as ASCII
+        const n1 = _ch(hex.charCodeAt(hi)); // parse first char, multiply it by 16
+        const n2 = _ch(hex.charCodeAt(hi + 1)); // parse second char
+        if (n1 === undefined || n2 === undefined)
+            return err(e);
+        array[ai] = n1 * 16 + n2; // example: 'A9' => 10*16 + 9
+    }
+    return array;
+};
+const cr = () => globalThis?.crypto; // WebCrypto is available in all modern environments
+const subtle = () => cr()?.subtle ?? err('crypto.subtle must be defined, consider polyfill');
+// prettier-ignore
+const concatBytes = (...arrs) => {
+    const r = u8n(arrs.reduce((sum, a) => sum + abytes(a).length, 0)); // create u8a of summed length
+    let pad = 0; // walk through each array,
+    arrs.forEach(a => { r.set(a, pad); pad += a.length; }); // ensure they have proper type
+    return r;
+};
+/** WebCrypto OS-level CSPRNG (random number generator). Will throw when not available. */
+const randomBytes = (len = L) => {
+    const c = cr();
+    return c.getRandomValues(u8n(len));
+};
+const big = BigInt;
+const arange = (n, min, max, msg = 'bad number: out of range') => isBig(n) && min <= n && n < max ? n : err(msg);
+/** modular division */
+const M = (a, b = P) => {
+    const r = a % b;
+    return r >= 0n ? r : b + r;
+};
+const modN = (a) => M(a, N);
+/** Modular inversion using eucledian GCD (non-CT). No negative exponent for now. */
+// prettier-ignore
+const invert = (num, md) => {
+    if (num === 0n || md <= 0n)
+        err('no inverse n=' + num + ' mod=' + md);
+    let a = M(num, md), b = md, x = 0n, y = 1n, u = 1n, v = 0n;
+    while (a !== 0n) {
+        const q = b / a, r = b % a;
+        const m = x - u * q, n = y - v * q;
+        b = a, a = r, x = u, y = v, u = m, v = n;
+    }
+    return b === 1n ? M(x, md) : err('no inverse'); // b is gcd at this point
+};
+const callHash = (name) => {
+    // @ts-ignore
+    const fn = hashes[name];
+    if (typeof fn !== 'function')
+        err('hashes.' + name + ' not set');
+    return fn;
+};
+const hash = (msg) => callHash('sha256')(msg);
+const apoint = (p) => (p instanceof Point ? p : err('Point expected'));
+// ## End of Helpers
+// -----------------
+/** secp256k1 formula. Koblitz curves are subclass of weierstrass curves with a=0, making it x³+b */
+const koblitz = (x) => M(M(x * x) * x + _b);
+/** assert is element of field mod P (incl. 0) */
+const FpIsValid = (n) => arange(n, 0n, P);
+/** assert is element of field mod P (excl. 0) */
+const FpIsValidNot0 = (n) => arange(n, 1n, P);
+/** assert is element of field mod N (excl. 0) */
+const FnIsValidNot0 = (n) => arange(n, 1n, N);
+const isEven = (y) => (y & 1n) === 0n;
+/** create Uint8Array of byte n */
+const u8of = (n) => Uint8Array.of(n);
+const getPrefix = (y) => u8of(isEven(y) ? 0x02 : 0x03);
+/** lift_x from BIP340 calculates square root. Validates x, then validates root*root. */
+const lift_x = (x) => {
+    // Let c = x³ + 7 mod p. Fail if x ≥ p. (also fail if x < 1)
+    const c = koblitz(FpIsValidNot0(x));
+    // c = √y
+    // y = c^((p+1)/4) mod p
+    // This formula works for fields p = 3 mod 4 -- a special, fast case.
+    // Paper: "Square Roots from 1;24,51,10 to Dan Shanks".
+    let r = 1n;
+    for (let num = c, e = (P + 1n) / 4n; e > 0n; e >>= 1n) {
+        // powMod: modular exponentiation.
+        if (e & 1n)
+            r = (r * num) % P; // Uses exponentiation by squaring.
+        num = (num * num) % P; // Not constant-time.
+    }
+    return M(r * r) === c ? r : err('sqrt invalid'); // check if result is valid
+};
+/** Point in 3d xyz projective coordinates. 3d takes less inversions than 2d. */
+class Point {
+    static BASE;
+    static ZERO;
+    X;
+    Y;
+    Z;
+    constructor(X, Y, Z) {
+        this.X = FpIsValid(X);
+        this.Y = FpIsValidNot0(Y); // Y can't be 0 in Projective
+        this.Z = FpIsValid(Z);
+        Object.freeze(this);
+    }
+    static CURVE() {
+        return secp256k1_CURVE;
+    }
+    /** Create 3d xyz point from 2d xy. (0, 0) => (0, 1, 0), not (0, 0, 1) */
+    static fromAffine(ap) {
+        const { x, y } = ap;
+        return x === 0n && y === 0n ? I : new Point(x, y, 1n);
+    }
+    /** Convert Uint8Array or hex string to Point. */
+    static fromBytes(bytes) {
+        abytes(bytes);
+        const { publicKey: comp, publicKeyUncompressed: uncomp } = lengths; // e.g. for 32-byte: 33, 65
+        let p = undefined;
+        const length = bytes.length;
+        const head = bytes[0];
+        const tail = bytes.subarray(1);
+        const x = sliceBytesNumBE(tail, 0, L);
+        // No actual validation is done here: use .assertValidity()
+        if (length === comp && (head === 0x02 || head === 0x03)) {
+            // Equation is y² == x³ + ax + b. We calculate y from x.
+            // y = √y²; there are two solutions: y, -y. Determine proper solution based on prefix
+            let y = lift_x(x);
+            const evenY = isEven(y);
+            const evenH = isEven(big(head));
+            if (evenH !== evenY)
+                y = M(-y);
+            p = new Point(x, y, 1n);
+        }
+        // Uncompressed 65-byte point, 0x04 prefix
+        if (length === uncomp && head === 0x04)
+            p = new Point(x, sliceBytesNumBE(tail, L, L2), 1n);
+        // Validate point
+        return p ? p.assertValidity() : err('bad point: not on curve');
+    }
+    static fromHex(hex) {
+        return Point.fromBytes(hexToBytes(hex));
+    }
+    get x() {
+        return this.toAffine().x;
+    }
+    get y() {
+        return this.toAffine().y;
+    }
+    /** Equality check: compare points P&Q. */
+    equals(other) {
+        const { X: X1, Y: Y1, Z: Z1 } = this;
+        const { X: X2, Y: Y2, Z: Z2 } = apoint(other); // checks class equality
+        const X1Z2 = M(X1 * Z2);
+        const X2Z1 = M(X2 * Z1);
+        const Y1Z2 = M(Y1 * Z2);
+        const Y2Z1 = M(Y2 * Z1);
+        return X1Z2 === X2Z1 && Y1Z2 === Y2Z1;
+    }
+    is0() {
+        return this.equals(I);
+    }
+    /** Flip point over y coordinate. */
+    negate() {
+        return new Point(this.X, M(-this.Y), this.Z);
+    }
+    /** Point doubling: P+P, complete formula. */
+    double() {
+        return this.add(this);
+    }
+    /**
+     * Point addition: P+Q, complete, exception-free formula
+     * (Renes-Costello-Batina, algo 1 of [2015/1060](https://eprint.iacr.org/2015/1060)).
+     * Cost: `12M + 0S + 3*a + 3*b3 + 23add`.
+     */
+    // prettier-ignore
+    add(other) {
+        const { X: X1, Y: Y1, Z: Z1 } = this;
+        const { X: X2, Y: Y2, Z: Z2 } = apoint(other);
+        const a = 0n;
+        const b = _b;
+        let X3 = 0n, Y3 = 0n, Z3 = 0n;
+        const b3 = M(b * 3n);
+        let t0 = M(X1 * X2), t1 = M(Y1 * Y2), t2 = M(Z1 * Z2), t3 = M(X1 + Y1); // step 1
+        let t4 = M(X2 + Y2); // step 5
+        t3 = M(t3 * t4);
+        t4 = M(t0 + t1);
+        t3 = M(t3 - t4);
+        t4 = M(X1 + Z1);
+        let t5 = M(X2 + Z2); // step 10
+        t4 = M(t4 * t5);
+        t5 = M(t0 + t2);
+        t4 = M(t4 - t5);
+        t5 = M(Y1 + Z1);
+        X3 = M(Y2 + Z2); // step 15
+        t5 = M(t5 * X3);
+        X3 = M(t1 + t2);
+        t5 = M(t5 - X3);
+        Z3 = M(a * t4);
+        X3 = M(b3 * t2); // step 20
+        Z3 = M(X3 + Z3);
+        X3 = M(t1 - Z3);
+        Z3 = M(t1 + Z3);
+        Y3 = M(X3 * Z3);
+        t1 = M(t0 + t0); // step 25
+        t1 = M(t1 + t0);
+        t2 = M(a * t2);
+        t4 = M(b3 * t4);
+        t1 = M(t1 + t2);
+        t2 = M(t0 - t2); // step 30
+        t2 = M(a * t2);
+        t4 = M(t4 + t2);
+        t0 = M(t1 * t4);
+        Y3 = M(Y3 + t0);
+        t0 = M(t5 * t4); // step 35
+        X3 = M(t3 * X3);
+        X3 = M(X3 - t0);
+        t0 = M(t3 * t1);
+        Z3 = M(t5 * Z3);
+        Z3 = M(Z3 + t0); // step 40
+        return new Point(X3, Y3, Z3);
+    }
+    subtract(other) {
+        return this.add(apoint(other).negate());
+    }
+    /**
+     * Point-by-scalar multiplication. Scalar must be in range 1 <= n < CURVE.n.
+     * Uses {@link wNAF} for base point.
+     * Uses fake point to mitigate side-channel leakage.
+     * @param n scalar by which point is multiplied
+     * @param safe safe mode guards against timing attacks; unsafe mode is faster
+     */
+    multiply(n, safe = true) {
+        if (!safe && n === 0n)
+            return I;
+        FnIsValidNot0(n);
+        if (n === 1n)
+            return this;
+        if (this.equals(G))
+            return wNAF(n).p;
+        // init result point & fake point
+        let p = I;
+        let f = G;
+        for (let d = this; n > 0n; d = d.double(), n >>= 1n) {
+            // if bit is present, add to point
+            // if not present, add to fake, for timing safety
+            if (n & 1n)
+                p = p.add(d);
+            else if (safe)
+                f = f.add(d);
+        }
+        return p;
+    }
+    multiplyUnsafe(scalar) {
+        return this.multiply(scalar, false);
+    }
+    /** Convert point to 2d xy affine point. (X, Y, Z) ∋ (x=X/Z, y=Y/Z) */
+    toAffine() {
+        const { X: x, Y: y, Z: z } = this;
+        // fast-paths for ZERO point OR Z=1
+        if (this.equals(I))
+            return { x: 0n, y: 0n };
+        if (z === 1n)
+            return { x, y };
+        const iz = invert(z, P);
+        // (Z * Z^-1) must be 1, otherwise bad math
+        if (M(z * iz) !== 1n)
+            err('inverse invalid');
+        // x = X*Z^-1; y = Y*Z^-1
+        return { x: M(x * iz), y: M(y * iz) };
+    }
+    /** Checks if the point is valid and on-curve. */
+    assertValidity() {
+        const { x, y } = this.toAffine(); // convert to 2d xy affine point.
+        FpIsValidNot0(x); // must be in range 1 <= x,y < P
+        FpIsValidNot0(y);
+        // y² == x³ + ax + b, equation sides must be equal
+        return M(y * y) === koblitz(x) ? this : err('bad point: not on curve');
+    }
+    /** Converts point to 33/65-byte Uint8Array. */
+    toBytes(isCompressed = true) {
+        const { x, y } = this.assertValidity().toAffine();
+        const x32b = numTo32b(x);
+        if (isCompressed)
+            return concatBytes(getPrefix(y), x32b);
+        return concatBytes(u8of(0x04), x32b, numTo32b(y));
+    }
+    toHex(isCompressed) {
+        return bytesToHex(this.toBytes(isCompressed));
+    }
+}
+/** Generator / base point */
+const G = new Point(Gx, Gy, 1n);
+/** Identity / zero point */
+const I = new Point(0n, 1n, 0n);
+// Static aliases
+Point.BASE = G;
+Point.ZERO = I;
+/** `Q = u1⋅G + u2⋅R`. Verifies Q is not ZERO. Unsafe: non-CT. */
+const doubleScalarMulUns = (R, u1, u2) => {
+    return G.multiply(u1, false).add(R.multiply(u2, false)).assertValidity();
+};
+const bytesToNumBE = (b) => big('0x' + (bytesToHex(b) || '0'));
+const sliceBytesNumBE = (b, from, to) => bytesToNumBE(b.subarray(from, to));
+const B256 = 2n ** 256n; // secp256k1 is weierstrass curve. Equation is x³ + ax + b.
+/** Number to 32b. Must be 0 <= num < B256. validate, pad, to bytes. */
+const numTo32b = (num) => hexToBytes(padh(arange(num, 0n, B256), L2));
+/** Normalize private key to scalar (bigint). Verifies scalar is in range 1<s<N */
+const secretKeyToScalar = (secretKey) => {
+    const num = bytesToNumBE(abytes(secretKey, L, 'secret key'));
+    return arange(num, 1n, N, 'invalid secret key: outside of range');
+};
+/** For Signature malleability, validates sig.s is bigger than N/2. */
+const highS = (n) => n > N >> 1n;
+/** Creates 33/65-byte public key from 32-byte private key. */
+const getPublicKey = (privKey, isCompressed = true) => {
+    return G.multiply(secretKeyToScalar(privKey)).toBytes(isCompressed);
+};
+const isValidSecretKey = (secretKey) => {
+    try {
+        return !!secretKeyToScalar(secretKey);
+    }
+    catch (error) {
+        return false;
+    }
+};
+const isValidPublicKey = (publicKey, isCompressed) => {
+    const { publicKey: comp, publicKeyUncompressed } = lengths;
+    try {
+        const l = publicKey.length;
+        if (isCompressed === true && l !== comp)
+            return false;
+        if (isCompressed === false && l !== publicKeyUncompressed)
+            return false;
+        return !!Point.fromBytes(publicKey);
+    }
+    catch (error) {
+        return false;
+    }
+};
+const assertRecoveryBit = (recovery) => {
+    if (![0, 1, 2, 3].includes(recovery))
+        err('recovery id must be valid and present');
+};
+const assertSigFormat = (format) => {
+    if (format != null && !ALL_SIG.includes(format))
+        err(`Signature format must be one of: ${ALL_SIG.join(', ')}`);
+    if (format === SIG_DER)
+        err('Signature format "der" is not supported: switch to noble-curves');
+};
+const assertSigLength = (sig, format = SIG_COMPACT) => {
+    assertSigFormat(format);
+    const SL = lengths.signature;
+    const RL = SL + 1;
+    let msg = `Signature format "${format}" expects Uint8Array with length `;
+    if (format === SIG_COMPACT && sig.length !== SL)
+        err(msg + SL);
+    if (format === SIG_RECOVERED && sig.length !== RL)
+        err(msg + RL);
+};
+/** ECDSA Signature class. Supports only compact 64-byte representation, not DER. */
+class Signature {
+    r;
+    s;
+    recovery;
+    constructor(r, s, recovery) {
+        this.r = FnIsValidNot0(r); // 1 <= r < N
+        this.s = FnIsValidNot0(s); // 1 <= s < N
+        if (recovery != null)
+            this.recovery = recovery;
+        Object.freeze(this);
+    }
+    static fromBytes(b, format = SIG_COMPACT) {
+        assertSigLength(b, format);
+        let rec;
+        if (format === SIG_RECOVERED) {
+            rec = b[0];
+            b = b.subarray(1);
+        }
+        const r = sliceBytesNumBE(b, 0, L);
+        const s = sliceBytesNumBE(b, L, L2);
+        return new Signature(r, s, rec);
+    }
+    addRecoveryBit(bit) {
+        return new Signature(this.r, this.s, bit);
+    }
+    hasHighS() {
+        return highS(this.s);
+    }
+    toBytes(format = SIG_COMPACT) {
+        const { r, s, recovery } = this;
+        const res = concatBytes(numTo32b(r), numTo32b(s));
+        if (format === SIG_RECOVERED) {
+            assertRecoveryBit(recovery);
+            return concatBytes(Uint8Array.of(recovery), res);
+        }
+        return res;
+    }
+}
+/**
+ * RFC6979: ensure ECDSA msg is X bytes, convert to BigInt.
+ * RFC suggests optional truncating via bits2octets.
+ * FIPS 186-4 4.6 suggests the leftmost min(nBitLen, outLen) bits,
+ * which matches bits2int. bits2int can produce res>N.
+ */
+const bits2int = (bytes) => {
+    const delta = bytes.length * 8 - 256;
+    if (delta > 1024)
+        err('msg invalid'); // our CUSTOM check, "just-in-case": prohibit long inputs
+    const num = bytesToNumBE(bytes);
+    return delta > 0 ? num >> big(delta) : num;
+};
+/** int2octets can't be used; pads small msgs with 0: BAD for truncation as per RFC vectors */
+const bits2int_modN = (bytes) => modN(bits2int(abytes(bytes)));
+// todo: better name
+const SIG_COMPACT = 'compact';
+const SIG_RECOVERED = 'recovered';
+const SIG_DER = 'der';
+const ALL_SIG = [SIG_COMPACT, SIG_RECOVERED, SIG_DER];
+const defaultSignOpts = {
+    lowS: true,
+    prehash: true,
+    format: SIG_COMPACT,
+    extraEntropy: false,
+};
+const _sha = 'SHA-256';
+const hashes = {
+    hmacSha256Async: async (key, message) => {
+        const s = subtle();
+        const name = 'HMAC';
+        const k = await s.importKey('raw', key, { name, hash: { name: _sha } }, false, ['sign']);
+        return u8n(await s.sign(name, k, message));
+    },
+    hmacSha256: undefined,
+    sha256Async: async (msg) => u8n(await subtle().digest(_sha, msg)),
+    sha256: undefined,
+};
+const prepMsg = (msg, opts, async_) => {
+    abytes(msg, undefined, 'message');
+    if (!opts.prehash)
+        return msg;
+    return async_ ? hashes.sha256Async(msg) : callHash('sha256')(msg);
+};
+const NULL = u8n(0);
+const byte0 = u8of(0x00);
+const byte1 = u8of(0x01);
+const _maxDrbgIters = 1000;
+const _drbgErr = 'drbg: tried max amount of iterations';
+// HMAC-DRBG from NIST 800-90. Minimal, non-full-spec - used for RFC6979 signatures.
+const hmacDrbg = (seed, pred) => {
+    let v = u8n(L); // Steps B, C of RFC6979 3.2: set hashLen
+    let k = u8n(L); // In our case, it's always equal to L
+    let i = 0; // Iterations counter, will throw when over max
+    const reset = () => {
+        v.fill(1);
+        k.fill(0);
+    };
+    // h = hmac(K || V || ...)
+    const h = (...b) => callHash('hmacSha256')(k, concatBytes(v, ...b));
+    const reseed = (seed = NULL) => {
+        // HMAC-DRBG reseed() function. Steps D-G
+        k = h(byte0, seed); // k = hmac(k || v || 0x00 || seed)
+        v = h(); // v = hmac(k || v)
+        if (seed.length === 0)
+            return;
+        k = h(byte1, seed); // k = hmac(k || v || 0x01 || seed)
+        v = h(); // v = hmac(k || v)
+    };
+    // HMAC-DRBG generate() function
+    const gen = () => {
+        if (i++ >= _maxDrbgIters)
+            err(_drbgErr);
+        v = h(); // v = hmac(k || v)
+        return v; // this diverges from noble-curves: we don't allow arbitrary output len!
+    };
+    reset();
+    reseed(seed); // Steps D-G
+    let res = undefined; // Step H: grind until k is in [1..n-1]
+    while (!(res = pred(gen())))
+        reseed(); // test predicate until it returns ok
+    reset();
+    return res;
+};
+// Identical to hmacDrbg, but async: uses built-in WebCrypto
+const hmacDrbgAsync = async (seed, pred) => {
+    let v = u8n(L); // Steps B, C of RFC6979 3.2: set hashLen
+    let k = u8n(L); // In our case, it's always equal to L
+    let i = 0; // Iterations counter, will throw when over max
+    const reset = () => {
+        v.fill(1);
+        k.fill(0);
+    };
+    // h = hmac(K || V || ...)
+    const h = (...b) => hashes.hmacSha256Async(k, concatBytes(v, ...b));
+    const reseed = async (seed = NULL) => {
+        // HMAC-DRBG reseed() function. Steps D-G
+        k = await h(byte0, seed); // k = hmac(K || V || 0x00 || seed)
+        v = await h(); // v = hmac(K || V)
+        if (seed.length === 0)
+            return;
+        k = await h(byte1, seed); // k = hmac(K || V || 0x01 || seed)
+        v = await h(); // v = hmac(K || V)
+    };
+    // HMAC-DRBG generate() function
+    const gen = async () => {
+        if (i++ >= _maxDrbgIters)
+            err(_drbgErr);
+        v = await h(); // v = hmac(K || V)
+        return v; // this diverges from noble-curves: we don't allow arbitrary output len!
+    };
+    reset();
+    await reseed(seed); // Steps D-G
+    let res = undefined; // Step H: grind until k is in [1..n-1]
+    while (!(res = pred(await gen())))
+        await reseed(); // test predicate until it returns ok
+    reset();
+    return res;
+};
+// RFC6979 signature generation, preparation step.
+// Follows [SEC1](https://secg.org/sec1-v2.pdf) 4.1.2 & RFC6979.
+const _sign = (messageHash, secretKey, opts, hmacDrbg) => {
+    let { lowS, extraEntropy } = opts; // generates low-s sigs by default
+    // RFC6979 3.2: we skip step A
+    const int2octets = numTo32b; // int to octets
+    const h1i = bits2int_modN(messageHash); // msg bigint
+    const h1o = int2octets(h1i); // msg octets
+    const d = secretKeyToScalar(secretKey); // validate private key, convert to bigint
+    const seedArgs = [int2octets(d), h1o]; // Step D of RFC6979 3.2
+    /** RFC6979 3.6: additional k' (optional). See {@link ECDSAExtraEntropy}. */
+    if (extraEntropy != null && extraEntropy !== false) {
+        // K = HMAC_K(V || 0x00 || int2octets(x) || bits2octets(h1) || k')
+        // gen random bytes OR pass as-is
+        const e = extraEntropy === true ? randomBytes(L) : extraEntropy;
+        seedArgs.push(abytes(e, undefined, 'extraEntropy')); // check for being bytes
+    }
+    const seed = concatBytes(...seedArgs);
+    const m = h1i; // convert msg to bigint
+    // Converts signature params into point w r/s, checks result for validity.
+    // To transform k => Signature:
+    // q = k⋅G
+    // r = q.x mod n
+    // s = k^-1(m + rd) mod n
+    // Can use scalar blinding b^-1(bm + bdr) where b ∈ [1,q−1] according to
+    // https://tches.iacr.org/index.php/TCHES/article/view/7337/6509. We've decided against it:
+    // a) dependency on CSPRNG b) 15% slowdown c) doesn't really help since bigints are not CT
+    const k2sig = (kBytes) => {
+        // RFC 6979 Section 3.2, step 3: k = bits2int(T)
+        // Important: all mod() calls here must be done over N
+        const k = bits2int(kBytes);
+        if (!(1n <= k && k < N))
+            return; // Valid scalars (including k) must be in 1..N-1
+        const ik = invert(k, N); // k^-1 mod n
+        const q = G.multiply(k).toAffine(); // q = k⋅G
+        const r = modN(q.x); // r = q.x mod n
+        if (r === 0n)
+            return;
+        const s = modN(ik * modN(m + r * d)); // s = k^-1(m + rd) mod n
+        if (s === 0n)
+            return;
+        let recovery = (q.x === r ? 0 : 2) | Number(q.y & 1n); // recovery bit (2 or 3, when q.x > n)
+        let normS = s; // normalized S
+        if (lowS && highS(s)) {
+            // if lowS was passed, ensure s is always
+            normS = modN(-s); // in the bottom half of CURVE.n
+            recovery ^= 1;
+        }
+        const sig = new Signature(r, normS, recovery); // use normS, not s
+        return sig.toBytes(opts.format);
+    };
+    return hmacDrbg(seed, k2sig);
+};
+// Follows [SEC1](https://secg.org/sec1-v2.pdf) 4.1.4.
+const _verify = (sig, messageHash, publicKey, opts = {}) => {
+    const { lowS, format } = opts;
+    if (sig instanceof Signature)
+        err('Signature must be in Uint8Array, use .toBytes()');
+    assertSigLength(sig, format);
+    abytes(publicKey, undefined, 'publicKey');
+    try {
+        const { r, s } = Signature.fromBytes(sig, format);
+        const h = bits2int_modN(messageHash); // Truncate hash
+        const P = Point.fromBytes(publicKey); // Validate public key
+        if (lowS && highS(s))
+            return false; // lowS bans sig.s >= CURVE.n/2
+        const is = invert(s, N); // s^-1
+        const u1 = modN(h * is); // u1 = hs^-1 mod n
+        const u2 = modN(r * is); // u2 = rs^-1 mod n
+        const R = doubleScalarMulUns(P, u1, u2).toAffine(); // R = u1⋅G + u2⋅P
+        // Stop if R is identity / zero point. Check is done inside `doubleScalarMulUns`
+        const v = modN(R.x); // R.x must be in N's field, not P's
+        return v === r; // mod(R.x, n) == r
+    }
+    catch (error) {
+        return false;
+    }
+};
+const setDefaults = (opts) => {
+    const res = {};
+    Object.keys(defaultSignOpts).forEach((k) => {
+        // @ts-ignore
+        res[k] = opts[k] ?? defaultSignOpts[k];
+    });
+    return res;
+};
+/**
+ * Sign a message using secp256k1. Sync: uses `hashes.sha256` and `hashes.hmacSha256`.
+ * Prehashes message with sha256, disable using `prehash: false`.
+ * @param opts - see {@link ECDSASignOpts} for details. Enabling {@link ECDSAExtraEntropy} will improve security.
+ * @example
+ * ```js
+ * const msg = new TextEncoder().encode('hello noble');
+ * sign(msg, secretKey);
+ * sign(keccak256(msg), secretKey, { prehash: false });
+ * sign(msg, secretKey, { extraEntropy: true });
+ * sign(msg, secretKey, { format: 'recovered' });
+ * ```
+ */
+const sign = (message, secretKey, opts = {}) => {
+    opts = setDefaults(opts);
+    message = prepMsg(message, opts, false);
+    return _sign(message, secretKey, opts, hmacDrbg);
+};
+/**
+ * Sign a message using secp256k1. Async: uses built-in WebCrypto hashes.
+ * Prehashes message with sha256, disable using `prehash: false`.
+ * @param opts - see {@link ECDSASignOpts} for details. Enabling {@link ECDSAExtraEntropy} will improve security.
+ * @example
+ * ```js
+ * const msg = new TextEncoder().encode('hello noble');
+ * await signAsync(msg, secretKey);
+ * await signAsync(keccak256(msg), secretKey, { prehash: false });
+ * await signAsync(msg, secretKey, { extraEntropy: true });
+ * await signAsync(msg, secretKey, { format: 'recovered' });
+ * ```
+ */
+const signAsync = async (message, secretKey, opts = {}) => {
+    opts = setDefaults(opts);
+    message = await prepMsg(message, opts, true);
+    return _sign(message, secretKey, opts, hmacDrbgAsync);
+};
+/**
+ * Verify a signature using secp256k1. Sync: uses `hashes.sha256` and `hashes.hmacSha256`.
+ * @param signature - default is 64-byte 'compact' format, also see {@link ECDSASignatureFormat}
+ * @param message - message which was signed. Keep in mind `prehash` from opts.
+ * @param publicKey - public key which
+ * @param opts - see {@link ECDSAVerifyOpts} for details.
+ * @example
+ * ```js
+ * const msg = new TextEncoder().encode('hello noble');
+ * verify(sig, msg, publicKey);
+ * verify(sig, keccak256(msg), publicKey, { prehash: false });
+ * verify(sig, msg, publicKey, { lowS: false });
+ * verify(sigr, msg, publicKey, { format: 'recovered' });
+ * ```
+ */
+const verify = (signature, message, publicKey, opts = {}) => {
+    opts = setDefaults(opts);
+    message = prepMsg(message, opts, false);
+    return _verify(signature, message, publicKey, opts);
+};
+/**
+ * Verify a signature using secp256k1. Async: uses built-in WebCrypto hashes.
+ * @param signature - default is 64-byte 'compact' format, also see {@link ECDSASignatureFormat}
+ * @param message - message which was signed. Keep in mind `prehash` from opts.
+ * @param publicKey - public key which
+ * @param opts - see {@link ECDSAVerifyOpts} for details.
+ * @example
+ * ```js
+ * const msg = new TextEncoder().encode('hello noble');
+ * verify(sig, msg, publicKey);
+ * verify(sig, keccak256(msg), publicKey, { prehash: false });
+ * verify(sig, msg, publicKey, { lowS: false });
+ * verify(sigr, msg, publicKey, { format: 'recovered' });
+ * ```
+ */
+const verifyAsync = async (sig, message, publicKey, opts = {}) => {
+    opts = setDefaults(opts);
+    message = await prepMsg(message, opts, true);
+    return _verify(sig, message, publicKey, opts);
+};
+const _recover = (signature, messageHash) => {
+    const sig = Signature.fromBytes(signature, 'recovered');
+    const { r, s, recovery } = sig;
+    // 0 or 1 recovery id determines sign of "y" coordinate.
+    // 2 or 3 means q.x was >N.
+    assertRecoveryBit(recovery);
+    const h = bits2int_modN(abytes(messageHash, L)); // Truncate hash
+    const radj = recovery === 2 || recovery === 3 ? r + N : r;
+    FpIsValidNot0(radj); // ensure q.x is still a field element
+    const head = getPrefix(big(recovery)); // head is 0x02 or 0x03
+    const Rb = concatBytes(head, numTo32b(radj)); // concat head + r
+    const R = Point.fromBytes(Rb);
+    const ir = invert(radj, N); // r^-1
+    const u1 = modN(-h * ir); // -hr^-1
+    const u2 = modN(s * ir); // sr^-1
+    const point = doubleScalarMulUns(R, u1, u2); // (sr^-1)R-(hr^-1)G = -(hr^-1)G + (sr^-1)
+    return point.toBytes();
+};
+/**
+ * ECDSA public key recovery. Requires msg hash and recovery id.
+ * Follows [SEC1](https://secg.org/sec1-v2.pdf) 4.1.6.
+ */
+const recoverPublicKey = (signature, message, opts = {}) => {
+    message = prepMsg(message, setDefaults(opts), false);
+    return _recover(signature, message);
+};
+const recoverPublicKeyAsync = async (signature, message, opts = {}) => {
+    message = await prepMsg(message, setDefaults(opts), true);
+    return _recover(signature, message);
+};
+/**
+ * Elliptic Curve Diffie-Hellman (ECDH) on secp256k1.
+ * Result is **NOT hashed**. Use hash or KDF on it if you need.
+ * @param isCompressed 33-byte (true) or 65-byte (false) output
+ * @returns public key C
+ */
+const getSharedSecret = (secretKeyA, publicKeyB, isCompressed = true) => {
+    return Point.fromBytes(publicKeyB).multiply(secretKeyToScalar(secretKeyA)).toBytes(isCompressed);
+};
+// FIPS 186 B.4.1 compliant key generation produces private keys
+// with modulo bias being neglible. takes >N+16 bytes, returns (hash mod n-1)+1
+const randomSecretKey = (seed = randomBytes(lengths.seed)) => {
+    abytes(seed);
+    if (seed.length < lengths.seed || seed.length > 1024)
+        err('expected 40-1024b');
+    const num = M(bytesToNumBE(seed), N - 1n);
+    return numTo32b(num + 1n);
+};
+const createKeygen = (getPublicKey) => (seed) => {
+    const secretKey = randomSecretKey(seed);
+    return { secretKey, publicKey: getPublicKey(secretKey) };
+};
+const keygen = createKeygen(getPublicKey);
+/** Math, hex, byte helpers. Not in `utils` because utils share API with noble-curves. */
+const etc = {
+    hexToBytes: hexToBytes,
+    bytesToHex: bytesToHex,
+    concatBytes: concatBytes,
+    bytesToNumberBE: bytesToNumBE,
+    numberToBytesBE: numTo32b,
+    mod: M,
+    invert: invert, // math utilities
+    randomBytes: randomBytes,
+    secretKeyToScalar: secretKeyToScalar,
+    abytes: abytes,
+};
+/** Curve-specific utilities for private keys. */
+const utils = {
+    isValidSecretKey: isValidSecretKey,
+    isValidPublicKey: isValidPublicKey,
+    randomSecretKey: randomSecretKey,
+};
+// Schnorr signatures are superior to ECDSA from above. Below is Schnorr-specific BIP0340 code.
+// https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki
+const getTag = (tag) => Uint8Array.from('BIP0340/' + tag, (c) => c.charCodeAt(0));
+const T_AUX = 'aux';
+const T_NONCE = 'nonce';
+const T_CHALLENGE = 'challenge';
+const taggedHash = (tag, ...messages) => {
+    const fn = callHash('sha256');
+    const tagH = fn(getTag(tag));
+    return fn(concatBytes(tagH, tagH, ...messages));
+};
+const taggedHashAsync = async (tag, ...messages) => {
+    const fn = hashes.sha256Async;
+    const tagH = await fn(getTag(tag));
+    return await fn(concatBytes(tagH, tagH, ...messages));
+};
+// ECDSA compact points are 33-byte. Schnorr is 32: we strip first byte 0x02 or 0x03
+// Calculate point, scalar and bytes
+const extpubSchnorr = (priv) => {
+    const d_ = secretKeyToScalar(priv);
+    const p = G.multiply(d_); // P = d'⋅G; 0 < d' < n check is done inside
+    const { x, y } = p.assertValidity().toAffine(); // validate Point is not at infinity
+    const d = isEven(y) ? d_ : modN(-d_);
+    const px = numTo32b(x);
+    return { d, px };
+};
+const bytesModN = (bytes) => modN(bytesToNumBE(bytes));
+const challenge = (...args) => bytesModN(taggedHash(T_CHALLENGE, ...args));
+const challengeAsync = async (...args) => bytesModN(await taggedHashAsync(T_CHALLENGE, ...args));
+/**
+ * Schnorr public key is just `x` coordinate of Point as per BIP340.
+ */
+const pubSchnorr = (secretKey) => {
+    return extpubSchnorr(secretKey).px; // d'=int(sk). Fail if d'=0 or d'≥n. Ret bytes(d'⋅G)
+};
+const keygenSchnorr = createKeygen(pubSchnorr);
+// Common preparation fn for both sync and async signing
+const prepSigSchnorr = (message, secretKey, auxRand) => {
+    const { px, d } = extpubSchnorr(secretKey);
+    return { m: abytes(message), px, d, a: abytes(auxRand, L) };
+};
+const extractK = (rand) => {
+    const k_ = bytesModN(rand); // Let k' = int(rand) mod n
+    if (k_ === 0n)
+        err('sign failed: k is zero'); // Fail if k' = 0.
+    const { px, d } = extpubSchnorr(numTo32b(k_)); // Let R = k'⋅G.
+    return { rx: px, k: d };
+};
+// Common signature creation helper
+const createSigSchnorr = (k, px, e, d) => {
+    return concatBytes(px, numTo32b(modN(k + e * d)));
+};
+const E_INVSIG = 'invalid signature produced';
+/**
+ * Creates Schnorr signature as per BIP340. Verifies itself before returning anything.
+ * auxRand is optional and is not the sole source of k generation: bad CSPRNG won't be dangerous.
+ */
+const signSchnorr = (message, secretKey, auxRand = randomBytes(L)) => {
+    const { m, px, d, a } = prepSigSchnorr(message, secretKey, auxRand);
+    const aux = taggedHash(T_AUX, a);
+    // Let t be the byte-wise xor of bytes(d) and hash/aux(a)
+    const t = numTo32b(d ^ bytesToNumBE(aux));
+    // Let rand = hash/nonce(t || bytes(P) || m)
+    const rand = taggedHash(T_NONCE, t, px, m);
+    const { rx, k } = extractK(rand);
+    // Let e = int(hash/challenge(bytes(R) || bytes(P) || m)) mod n.
+    const e = challenge(rx, px, m);
+    const sig = createSigSchnorr(k, rx, e, d);
+    // If Verify(bytes(P), m, sig) (see below) returns failure, abort
+    if (!verifySchnorr(sig, m, px))
+        err(E_INVSIG);
+    return sig;
+};
+const signSchnorrAsync = async (message, secretKey, auxRand = randomBytes(L)) => {
+    const { m, px, d, a } = prepSigSchnorr(message, secretKey, auxRand);
+    const aux = await taggedHashAsync(T_AUX, a);
+    // Let t be the byte-wise xor of bytes(d) and hash/aux(a)
+    const t = numTo32b(d ^ bytesToNumBE(aux));
+    // Let rand = hash/nonce(t || bytes(P) || m)
+    const rand = await taggedHashAsync(T_NONCE, t, px, m);
+    const { rx, k } = extractK(rand);
+    // Let e = int(hash/challenge(bytes(R) || bytes(P) || m)) mod n.
+    const e = await challengeAsync(rx, px, m);
+    const sig = createSigSchnorr(k, rx, e, d);
+    // If Verify(bytes(P), m, sig) (see below) returns failure, abort
+    if (!(await verifySchnorrAsync(sig, m, px)))
+        err(E_INVSIG);
+    return sig;
+};
+const callSyncAsyncFn = (res, later) => {
+    return res instanceof Promise ? res.then(later) : later(res);
+};
+const _verifSchnorr = (signature, message, publicKey, challengeFn) => {
+    const sig = abytes(signature, L2, 'signature');
+    const msg = abytes(message, undefined, 'message');
+    const pub = abytes(publicKey, L, 'publicKey');
+    try {
+        // lift_x from BIP340. Convert 32-byte x coordinate to elliptic curve point.
+        // Fail if x ≥ p. Let c = x³ + 7 mod p.
+        const x = bytesToNumBE(pub);
+        const y = lift_x(x); // Let y = c^(p+1)/4 mod p.
+        const y_ = isEven(y) ? y : M(-y);
+        // Return the unique point P such that x(P) = x and
+        // y(P) = y if y mod 2 = 0 or y(P) = p-y otherwise.
+        const P_ = new Point(x, y_, 1n).assertValidity();
+        const px = numTo32b(P_.toAffine().x);
+        // P = lift_x(int(pk)); fail if that fails
+        const r = sliceBytesNumBE(sig, 0, L); // Let r = int(sig[0:32]); fail if r ≥ p.
+        arange(r, 1n, P);
+        const s = sliceBytesNumBE(sig, L, L2); // Let s = int(sig[32:64]); fail if s ≥ n.
+        arange(s, 1n, N);
+        const i = concatBytes(numTo32b(r), px, msg);
+        // int(challenge(bytes(r)||bytes(P)||m))%n
+        return callSyncAsyncFn(challengeFn(i), (e) => {
+            const { x, y } = doubleScalarMulUns(P_, s, modN(-e)).toAffine(); // R = s⋅G - e⋅P
+            if (!isEven(y) || x !== r)
+                return false; // -eP == (n-e)P
+            return true; // Fail if is_infinite(R) / not has_even_y(R) / x(R) ≠ r.
+        });
+    }
+    catch (error) {
+        return false;
+    }
+};
+/**
+ * Verifies Schnorr signature.
+ * Will swallow errors & return false except for initial type validation of arguments.
+ */
+const verifySchnorr = (s, m, p) => _verifSchnorr(s, m, p, challenge);
+const verifySchnorrAsync = async (s, m, p) => _verifSchnorr(s, m, p, challengeAsync);
+const schnorr = {
+    keygen: keygenSchnorr,
+    getPublicKey: pubSchnorr,
+    sign: signSchnorr,
+    verify: verifySchnorr,
+    signAsync: signSchnorrAsync,
+    verifyAsync: verifySchnorrAsync,
+};
+// ## Precomputes
+// --------------
+const W = 8; // W is window size
+const scalarBits = 256;
+const pwindows = Math.ceil(scalarBits / W) + 1; // 33 for W=8, NOT 32 - see wNAF loop
+const pwindowSize = 2 ** (W - 1); // 128 for W=8
+const precompute = () => {
+    const points = [];
+    let p = G;
+    let b = p;
+    for (let w = 0; w < pwindows; w++) {
+        b = p;
+        points.push(b);
+        for (let i = 1; i < pwindowSize; i++) {
+            b = b.add(p);
+            points.push(b);
+        } // i=1, bc we skip 0
+        p = b.double();
+    }
+    return points;
+};
+let Gpows = undefined; // precomputes for base point G
+// const-time negate
+const ctneg = (cnd, p) => {
+    const n = p.negate();
+    return cnd ? n : p;
+};
+/**
+ * Precomputes give 12x faster getPublicKey(), 10x sign(), 2x verify() by
+ * caching multiples of G (base point). Cache is stored in 32MB of RAM.
+ * Any time `G.multiply` is done, precomputes are used.
+ * Not used for getSharedSecret, which instead multiplies random pubkey `P.multiply`.
+ *
+ * w-ary non-adjacent form (wNAF) precomputation method is 10% slower than windowed method,
+ * but takes 2x less RAM. RAM reduction is possible by utilizing `.subtract`.
+ *
+ * !! Precomputes can be disabled by commenting-out call of the wNAF() inside Point#multiply().
+ */
+const wNAF = (n) => {
+    const comp = Gpows || (Gpows = precompute());
+    let p = I;
+    let f = G; // f must be G, or could become I in the end
+    const pow_2_w = 2 ** W; // 256 for W=8
+    const maxNum = pow_2_w; // 256 for W=8
+    const mask = big(pow_2_w - 1); // 255 for W=8 == mask 0b11111111
+    const shiftBy = big(W); // 8 for W=8
+    for (let w = 0; w < pwindows; w++) {
+        let wbits = Number(n & mask); // extract W bits.
+        n >>= shiftBy; // shift number by W bits.
+        // We use negative indexes to reduce size of precomputed table by 2x.
+        // Instead of needing precomputes 0..256, we only calculate them for 0..128.
+        // If an index > 128 is found, we do (256-index) - where 256 is next window.
+        // Naive: index +127 => 127, +224 => 224
+        // Optimized: index +127 => 127, +224 => 256-32
+        if (wbits > pwindowSize) {
+            wbits -= maxNum;
+            n += 1n;
+        }
+        const off = w * pwindowSize;
+        const offF = off; // offsets, evaluate both
+        const offP = off + Math.abs(wbits) - 1;
+        const isEven = w % 2 !== 0; // conditions, evaluate both
+        const isNeg = wbits < 0;
+        if (wbits === 0) {
+            // off == I: can't add it. Adding random offF instead.
+            f = f.add(ctneg(isEven, comp[offF])); // bits are 0: add garbage to fake point
+        }
+        else {
+            p = p.add(ctneg(isNeg, comp[offP])); // bits are 1: add to result point
+        }
+    }
+    if (n !== 0n)
+        err('invalid wnaf');
+    return { p, f }; // return both real and fake points for JIT
+};
+// !! Remove the export below to easily use in REPL / browser console
+export { etc, getPublicKey, getSharedSecret, hash, hashes, keygen, Point, recoverPublicKey, recoverPublicKeyAsync, schnorr, sign, signAsync, Signature, utils, verify, verifyAsync };
+
+</script>
+<script type="text/plain" id="ntwTry">
+import{schnorr as Ee}from"/npm/@noble/secp256k1@3.0.0/+esm";const{floor:ge,random:Ve,sin:We}=Math,V="Trystero",W=(e,c)=>Array(e).fill().map(c),Le="0123456789AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz",he=e=>W(e,()=>Le[ge(Ve()*Le.length)]).join(""),j=he(20),J=Promise.all.bind(Promise),Qe=typeof window<"u",{entries:be,fromEntries:Ce,keys:Xe}=Object,H=()=>{},R=e=>new Error(`${V}: ${e}`),Ye=new TextEncoder,Ze=new TextDecoder,G=e=>Ye.encode(e),ae=e=>Ze.decode(e),ke=e=>e.reduce((c,a)=>c+a.toString(16).padStart(2,"0"),""),ce=(...e)=>e.join("@"),et=(e,c)=>{const a=[...e],d=()=>{const i=We(c++)*1e4;return i-ge(i)};let n=a.length;for(;n;){const i=ge(d()*n--);[a[n],a[i]]=[a[i],a[n]]}return a},tt=(e,c,a,d)=>(e.relayUrls||et(c,xe(e.appId))).slice(0,e.relayUrls?e.relayUrls.length:e.relayRedundancy||a),U=JSON.stringify,ie=JSON.parse,xe=(e,c=Number.MAX_SAFE_INTEGER)=>e.split("").reduce((a,d)=>a+d.charCodeAt(0),0)%c,De=3333,le={},nt=(e,c)=>{const a={},d=()=>{const n=new WebSocket(e);n.onclose=()=>{le[e]??=De,setTimeout(d,le[e]),le[e]*=2},n.onmessage=i=>c(i.data),a.socket=n,a.url=n.url,a.ready=new Promise(i=>n.onopen=()=>{i(a),le[e]=De}),a.send=i=>{n.readyState===1&&n.send(i)}};return d(),a},st=e=>()=>Ce(be(e).map(([c,a])=>[c,a.socket])),Te="AES-GCM",rt={},ot=e=>btoa(String.fromCharCode.apply(null,new Uint8Array(e))),at=e=>{const c=atob(e);return new Uint8Array(c.length).map((a,d)=>c.charCodeAt(d)).buffer},Me=async(e,c)=>new Uint8Array(await crypto.subtle.digest(e,G(c))),fe=async e=>rt[e]||=Array.from(await Me("SHA-1",e)).map(c=>c.toString(36)).join(""),ct=async(e,c,a)=>crypto.subtle.importKey("raw",await crypto.subtle.digest({name:"SHA-256"},G(`${e}:${c}:${a}`)),{name:Te},!1,["encrypt","decrypt"]),Oe="$",Re=",",it=async(e,c)=>{const a=crypto.getRandomValues(new Uint8Array(16));return a.join(Re)+Oe+ot(await crypto.subtle.encrypt({name:Te,iv:a},await e,G(c)))},lt=async(e,c)=>{const[a,d]=c.split(Oe);return ae(await crypto.subtle.decrypt({name:Te,iv:new Uint8Array(a.split(Re))},await e,at(d)))},ft=5e3,Ue="icegatheringstatechange",_e="offer",dt="answer";var $e=(e,{rtcConfig:c,rtcPolyfill:a,turnConfig:d})=>{const n=new(a||RTCPeerConnection)({iceServers:ut.concat(d||[]),...c}),i={};let b=!1,P=!1,p=null;const T=s=>{s.binaryType="arraybuffer",s.bufferedAmountLowThreshold=65535,s.onmessage=l=>i.data?.(l.data),s.onopen=()=>i.connect?.(),s.onclose=()=>i.close?.(),s.onerror=l=>i.error?.(l)},E=s=>Promise.race([new Promise(l=>{const w=()=>{s.iceGatheringState==="complete"&&(s.removeEventListener(Ue,w),l())};s.addEventListener(Ue,w),w()}),new Promise(l=>setTimeout(l,ft))]).then(()=>({type:s.localDescription.type,sdp:s.localDescription.sdp.replace(/a=ice-options:trickle\s\n/g,"")}));return e?(p=n.createDataChannel("data"),T(p)):n.ondatachannel=({channel:s})=>{p=s,T(s)},n.onnegotiationneeded=async()=>{try{b=!0,await n.setLocalDescription();const s=await E(n);i.signal?.(s)}catch(s){i.error?.(s)}finally{b=!1}},n.onconnectionstatechange=()=>{["disconnected","failed","closed"].includes(n.connectionState)&&i.close?.()},n.ontrack=s=>{i.track?.(s.track,s.streams[0]),i.stream?.(s.streams[0])},n.onremovestream=s=>i.stream?.(s.stream),e&&(n.canTrickleIceCandidates||n.onnegotiationneeded()),{created:Date.now(),connection:n,get channel(){return p},get isDead(){return n.connectionState==="closed"},async signal(s){if(!(p?.readyState==="open"&&!s.sdp?.includes("a=rtpmap")))try{if(s.type===_e){if(b||n.signalingState!=="stable"&&!P){if(e)return;await J([n.setLocalDescription({type:"rollback"}),n.setRemoteDescription(s)])}else await n.setRemoteDescription(s);await n.setLocalDescription();const l=await E(n);return i.signal?.(l),l}else if(s.type===dt){P=!0;try{await n.setRemoteDescription(s)}finally{P=!1}}}catch(l){i.error?.(l)}},sendData:s=>p.send(s),destroy:()=>{p?.close(),n.close(),b=!1,P=!1},setHandlers:s=>Object.assign(i,s),offerPromise:e?new Promise(s=>i.signal=l=>{l.type===_e&&s(l)}):Promise.resolve(),addStream:s=>s.getTracks().forEach(l=>n.addTrack(l,s)),removeStream:s=>n.getSenders().filter(l=>s.getTracks().includes(l.track)).forEach(l=>n.removeTrack(l)),addTrack:(s,l)=>n.addTrack(s,l),removeTrack:s=>{const l=n.getSenders().find(w=>w.track===s);l&&n.removeTrack(l)},replaceTrack:(s,l)=>{const w=n.getSenders().find(_=>_.track===s);if(w)return w.replaceTrack(l)}}};const ut=[...W(3,(e,c)=>`stun:stun${c||""}.l.google.com:19302`),"stun:stun.cloudflare.com:3478"].map(e=>({urls:e})),yt=Object.getPrototypeOf(Uint8Array),de=12,Be=0,ue=Be+de,ye=ue+1,Q=ye+1,X=Q+1,N=16*2**10-X,me=255,je="bufferedamountlow",I=e=>"@_"+e;var mt=(e,c,a)=>{const d={},n={},i={},b={},P={},p={},T={},E={onPeerJoin:H,onPeerLeave:H,onPeerStream:H,onPeerTrack:H},s=(t,o)=>(t?Array.isArray(t)?t:[t]:Xe(d)).flatMap(u=>{const y=d[u];return y?o(u,y):(console.warn(`${V}: no peer with id ${u} found`),[])}),l=t=>{d[t]&&(d[t].destroy(),delete d[t],delete b[t],delete P[t],E.onPeerLeave(t),c(t))},w=t=>{if(n[t])return i[t];if(!t)throw R("action type argument is required");const o=G(t);if(o.byteLength>de)throw R(`action type string "${t}" (${o.byteLength}b) exceeds byte limit (${de}). Hint: choose a shorter name.`);const u=new Uint8Array(de);u.set(o);let y=0;return n[t]={onComplete:H,onProgress:H,setOnComplete:r=>n[t]={...n[t],onComplete:r},setOnProgress:r=>n[t]={...n[t],onProgress:r},send:async(r,f,m,A)=>{if(m&&typeof m!="object")throw R("action meta argument must be an object");const S=typeof r;if(S==="undefined")throw R("action data cannot be undefined");const x=S!=="string",g=r instanceof Blob,D=g||r instanceof ArrayBuffer||r instanceof yt;if(m&&!D)throw R("action meta argument can only be used with binary data");const v=D?new Uint8Array(g?await r.arrayBuffer():r):G(x?U(r):r),L=m?G(U(m)):null,h=Math.ceil(v.byteLength/N)+(m?1:0)||1,k=W(h,($,C)=>{const M=C===h-1,B=m&&C===0,O=new Uint8Array(X+(B?L.byteLength:M?v.byteLength-N*(h-(m?2:1)):N));return O.set(u),O.set([y],ue),O.set([M|B<<1|D<<2|x<<3],ye),O.set([Math.round((C+1)/h*me)],Q),O.set(m?B?L:v.subarray((C-1)*N,C*N):v.subarray(C*N,(C+1)*N),X),O});return y=y+1&me,J(s(f,async($,C)=>{const{channel:M}=C;let B=0;for(;B<h;){const O=k[B];if(M.bufferedAmount>M.bufferedAmountLowThreshold&&await new Promise(ze=>{const Ae=()=>{M.removeEventListener(je,Ae),ze()};M.addEventListener(je,Ae)}),!d[$])break;C.sendData(O),B++,A?.(O[Q]/me,$,m)}}))}},i[t]||=[n[t].send,n[t].setOnComplete,n[t].setOnProgress]},_=(t,o)=>{const u=new Uint8Array(o),y=ae(u.subarray(Be,ue)).replaceAll("\0",""),[r]=u.subarray(ue,ye),[f]=u.subarray(ye,Q),[m]=u.subarray(Q,X),A=u.subarray(X),S=!!(f&1),x=!!(f&2),g=!!(f&4),D=!!(f&8);if(!n[y]){console.warn(`${V}: received message with unregistered type (${y})`);return}b[t]||={},b[t][y]||={};const v=b[t][y][r]||={chunks:[]};if(x?v.meta=ie(ae(A)):v.chunks.push(A),n[y].onProgress(m/me,t,v.meta),!S)return;const L=new Uint8Array(v.chunks.reduce((h,k)=>h+k.byteLength,0));if(v.chunks.reduce((h,k)=>(L.set(k,h),h+k.byteLength),0),delete b[t][y][r],g)n[y].onComplete(L,t,v.meta);else{const h=ae(L);n[y].onComplete(D?ie(h):h,t)}},K=async()=>{await oe(""),await new Promise(t=>setTimeout(t,99)),be(d).forEach(([t,o])=>{o.destroy(),delete d[t]}),a()},[q,pe]=w(I("ping")),[Z,ee]=w(I("pong")),[te,ne]=w(I("signal")),[F,z]=w(I("stream")),[se,re]=w(I("track")),[oe,we]=w(I("leave"));return e((t,o)=>{d[o]||(d[o]=t,t.setHandlers({data:u=>_(o,u),stream:u=>{E.onPeerStream(u,o,p[o]),delete p[o]},track:(u,y)=>{E.onPeerTrack(u,y,o,T[o]),delete T[o]},signal:u=>te(u,o),close:()=>l(o),error:u=>{console.error(u),l(o)}}),E.onPeerJoin(o))}),pe((t,o)=>Z("",o)),ee((t,o)=>{P[o]?.(),delete P[o]}),ne((t,o)=>d[o]?.signal(t)),z((t,o)=>p[o]=t),re((t,o)=>T[o]=t),we((t,o)=>l(o)),Qe&&addEventListener("beforeunload",K),{makeAction:w,leave:K,ping:async t=>{if(!t)throw R("ping() must be called with target peer ID");const o=Date.now();return q("",t),await new Promise(u=>P[t]=u),Date.now()-o},getPeers:()=>Ce(be(d).map(([t,o])=>[t,o.connection])),addStream:(t,o,u)=>s(o,async(y,r)=>{u&&await F(u,y),r.addStream(t)}),removeStream:(t,o)=>s(o,(u,y)=>y.removeStream(t)),addTrack:(t,o,u,y)=>s(u,async(r,f)=>{y&&await se(y,r),f.addTrack(t,o)}),removeTrack:(t,o)=>s(o,(u,y)=>y.removeTrack(t)),replaceTrack:(t,o,u,y)=>s(u,async(r,f)=>{y&&await se(y,r),f.replaceTrack(t,o)}),onPeerJoin:t=>E.onPeerJoin=t,onPeerLeave:t=>E.onPeerLeave=t,onPeerStream:t=>E.onPeerStream=t,onPeerTrack:t=>E.onPeerTrack=t}};const pt=20,wt=5333,Je=57333;var gt=({init:e,subscribe:c,announce:a})=>{const d={};let n=!1,i,b,P;return(p,T,E)=>{const{appId:s}=p;if(d[s]?.[T])return d[s][T];const l={},w={},_=ce(V,s,T),K=fe(_),q=fe(ce(_,j)),pe=ct(p.password||"",s,T),Z=r=>async f=>({type:f.type,sdp:await r(pe,f.sdp)}),ee=Z(lt),te=Z(it),ne=()=>$e(!0,p),F=(r,f,m)=>{if(w[f]){w[f]!==r&&r.destroy();return}w[f]=r,y(r,f),l[f]?.forEach((A,S)=>{S!==m&&A.destroy()}),delete l[f]},z=(r,f)=>{w[f]===r&&delete w[f]},se=(r,f)=>{if(w[r])return;const m=l[r]?.[f];m&&(delete l[r][f],m.destroy())},re=r=>(b.push(...W(r,ne)),J(b.splice(0,r).map(f=>f.offerPromise.then(te).then(m=>({peer:f,offer:m}))))),oe=(r,f)=>E?.({error:`incorrect password (${p.password}) when decrypting ${f}`,appId:s,peerId:r,roomId:T}),we=r=>async(f,m,A)=>{const[S,x]=await J([K,q]);if(f!==S&&f!==x)return;const{peerId:g,offer:D,answer:v,peer:L}=typeof m=="string"?ie(m):m;if(!(g===j||w[g])){if(g&&!D&&!v){if(l[g]?.[r])return;const[[{peer:h,offer:k}],$]=await J([re(1),fe(ce(_,g))]);l[g]||=[],l[g][r]=h,setTimeout(()=>se(g,r),t[r]*.9),h.setHandlers({connect:()=>F(h,g,r),close:()=>z(h,g)}),A($,U({peerId:j,offer:k}))}else if(D){if(l[g]?.[r]&&j>g)return;const k=$e(!1,p);k.setHandlers({connect:()=>F(k,g,r),close:()=>z(k,g)});let $;try{$=await ee(D)}catch{oe(g,"offer");return}if(k.isDead)return;const[C,M]=await J([fe(ce(_,g)),k.signal($)]);A(C,U({peerId:j,answer:await te(M)}))}else if(v){let h;try{h=await ee(v)}catch{oe(g,"answer");return}if(L)L.setHandlers({connect:()=>F(L,g,r),close:()=>z(L,g)}),L.signal(h);else{const k=l[g]?.[r];k&&!k.isDead&&k.signal(h)}}}};if(!p)throw R("requires a config map as the first argument");if(!s&&!p.firebaseApp)throw R("config map is missing appId field");if(!T)throw R("roomId argument required");if(!n){const r=e(p);b=W(pt,ne),i=Array.isArray(r)?r:[r],n=!0,P=setInterval(()=>b=b.filter(f=>{const m=Date.now()-f.created<Je;return m||f.destroy(),m}),Je*1.03)}const t=i.map(()=>wt),o=[],u=i.map(async(r,f)=>c(await r,await K,await q,we(f),re));J([K,q]).then(([r,f])=>{const m=async(A,S)=>{const x=await a(A,r,f);typeof x=="number"&&(t[S]=x),o[S]=setTimeout(()=>m(A,S),t[S])};u.forEach(async(A,S)=>{await A,m(await i[S],S)})});let y=H;return d[s]||={},d[s][T]=mt(r=>y=r,r=>delete w[r],()=>{delete d[s][T],o.forEach(clearTimeout),u.forEach(async r=>(await r)()),clearInterval(P)})}};const He={},ht=5,Ne="x",Ke="EVENT",{secretKey:bt,publicKey:kt}=Ee.keygen(),Tt=ke(kt),Pe={},Y={},Pt={},Ge=()=>Math.floor(Date.now()/1e3),Ie=e=>Pt[e]??=xe(e,1e4)+2e4,Se=async(e,c)=>{const a={kind:Ie(e),tags:[[Ne,e]],created_at:Ge(),content:c,pubkey:Tt},d=await Me("SHA-256",U([0,a.pubkey,a.created_at,a.kind,a.tags,a.content]));return U([Ke,{...a,id:ke(d),sig:ke(await Ee.signAsync(d,bt))}])},ve=(e,c)=>(Pe[e]=c,U(["REQ",e,{kinds:[Ie(c)],since:Ge(),["#"+Ne]:[c]}])),qe=e=>(delete Pe[e],U(["CLOSE",e])),St=gt({init:e=>tt(e,Fe,ht).map(c=>{const a=nt(c,d=>{const[n,i,b,P]=ie(d);if(n!==Ke){const p=`${V}: relay failure from ${a.url} - `;n==="NOTICE"?console.warn(p+i):n==="OK"&&!b&&console.warn(p+P);return}Y[i]?.(Pe[i],b.content)});return He[c]=a,a.ready}),subscribe:(e,c,a,d)=>{const n=he(64),i=he(64);return Y[n]=Y[i]=(b,P)=>d(b,P,async(p,T)=>e.send(await Se(p,T))),e.send(ve(n,c)),e.send(ve(i,a)),()=>{e.send(qe(n)),e.send(qe(i)),delete Y[n],delete Y[i]}},announce:async(e,c)=>e.send(await Se(c,U({peerId:j})))}),vt=st(He),Fe=["black.nostrcity.club","ftp.halifax.rwth-aachen.de/nostr","nos.lol","nostr.cool110.xyz","nostr.data.haus","nostr.sathoarder.com","nostr.vulpem.com","relay.agorist.space","relay.binaryrobot.com","relay.damus.io","relay.fountain.fm","relay.mostro.network","relay.nostraddress.com","relay.nostrdice.com","relay.nostromo.social","relay.oldenburg.cool","relay.verified-nostr.com","yabu.me/v2"].map(e=>"wss://"+e);export{Se as createEvent,Fe as defaultRelayUrls,vt as getRelaySockets,St as joinRoom,j as selfId,ve as subscribe};
+</script>
+
+<script>
+/* ============================================================
+   规则引擎（纯函数，不碰 DOM）
+   ============================================================ */
+/* ENGINE-START */
+function BULL(v){
+  if (v === 55) return 7;
+  if (v % 11 === 0) return 5;
+  if (v % 10 === 0) return 3;
+  if (v % 5 === 0) return 2;
+  return 1;
+}
+function cardOf(v){ return { v: v, b: BULL(v) }; }
+function makeDeck(){
+  const d = [];
+  for (let v = 1; v <= 104; v++) d.push(cardOf(v));
+  return d;
+}
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function bullsOf(cards){
+  let s = 0;
+  for (const c of cards) s += c.b;
+  return s;
+}
+function placeCard(rows, card, choose){
+  const legal = [];
+  for (let i = 0; i < rows.length; i++){
+    const last = rows[i][rows[i].length - 1];
+    if (last.v < card.v) legal.push({ i: i, last: last.v });
+  }
+  if (legal.length === 0){
+    let idx;
+    if (choose !== undefined && choose !== null){
+      idx = choose;
+    } else {
+      idx = 0;
+      let best = Infinity;
+      for (let i = 0; i < rows.length; i++){
+        const b = bullsOf(rows[i]);
+        if (b < best){ best = b; idx = i; }
+      }
+    }
+    const took = rows[idx].slice();
+    rows[idx] = [card];
+    return { row: idx, took: took, full: false };
+  }
+  legal.sort(function(a, b){ return b.last - a.last; });
+  const idx = legal[0].i;
+  if (rows[idx].length >= 5){
+    const took = rows[idx].slice();
+    rows[idx] = [card];
+    return { row: idx, took: took, full: true };
+  }
+  rows[idx].push(card);
+  return { row: idx, took: null, full: false };
+}
+function resolveOrder(plays){
+  return plays.slice().sort(function(a, b){ return a.card.v - b.card.v; });
+}
+/* ENGINE-END */
+
+/* ============================================================
+   AI
+   ============================================================ */
+function allValues(){
+  const a = [];
+  for (let v = 1; v <= 104; v++) a.push(v);
+  return a;
+}
+function visibleValues(S){
+  const seen = {};
+  for (const r of S.rows) for (const c of r) seen[c.v] = 1;
+  for (const s of S.seats) for (const c of s.taken) seen[c.v] = 1;
+  return seen;
+}
+function greedyBest(hand, rows){
+  if (!hand.length) return null;
+  let best = hand[0], bestCost = Infinity;
+  for (const c of hand){
+    const copy = rows.map(function(r){ return r.slice(); });
+    const res = placeCard(copy, c, null);
+    let cost = res.took ? bullsOf(res.took) : 0;
+    cost += bullsOf(copy[res.row]) * 0.01;
+    if (cost < bestCost){ bestCost = cost; best = c; }
+  }
+  return best;
+}
+function aiChoose(seatIdx, S, worlds){
+  const me = S.seats[seatIdx];
+  const seen = visibleValues(S);
+  const mine = {};
+  for (const c of me.hand) mine[c.v] = 1;
+  const pool = allValues().filter(function(v){ return !mine[v] && !seen[v]; });
+
+  const cands = me.hand.slice();
+  if (!cands.length) return null;
+  const score = {};
+  for (const c of cands) score[c.v] = 0;
+
+  const W = worlds || 12;
+  for (let w = 0; w < W; w++){
+    const p = shuffle(pool.slice());
+    let k = 0;
+    const oppPlays = [];
+    for (let i = 0; i < S.seats.length; i++){
+      if (i === seatIdx) continue;
+      const need = S.seats[i].hand.length;
+      if (need <= 0) continue;
+      const fake = [];
+      for (let j = 0; j < need; j++) fake.push(cardOf(p[k++]));
+      const pick = greedyBest(fake, S.rows);
+      if (pick) oppPlays.push({ i: i, card: pick });
+    }
+    for (const c of cands){
+      const rows = S.rows.map(function(r){ return r.slice(); });
+      const plays = [{ i: seatIdx, card: c }].concat(oppPlays);
+      const order = resolveOrder(plays);
+      let pen = 0;
+      for (const pl of order){
+        const res = placeCard(rows, pl.card, null);
+        if (res.took && pl.i === seatIdx) pen += bullsOf(res.took);
+      }
+      score[c.v] += pen;
+    }
+  }
+  let bestCard = cands[0], bestScore = Infinity;
+  for (const c of cands){
+    const s = score[c.v] + Math.random() * 0.001;
+    if (s < bestScore){ bestScore = s; bestCard = c; }
+  }
+  return bestCard;
+}
+
+/* ============================================================
+   全局状态
+   ============================================================ */
+const AI_NAMES = ['铁扇', '红孩儿', '悟空', '八戒'];
+const SPEED = { ms: 1 };
+const SPEED_STEPS = [{ ms: 1, t: '1×' }, { ms: 2, t: '2×' }, { ms: 60, t: '快' }];
+const LEVEL_NAME = { easy: '简单', normal: '普通', hard: '困难' };
+const SHARE_TEXT = '来玩一局牛头王：四行数字，谁收的牛头少谁赢。';
+
+let S = null;
+let sel = null;
+let busy = false;
+let chooseResolve = null;
+let chooseMode = false;
+let cfg = { players: 4, level: 'normal' };
+
+const $ = function(id){ return document.getElementById(id); };
+const sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms / SPEED.ms); }); };
+
+function loadPrefs(){
+  try{
+    const raw = localStorage.getItem('niumou.prefs');
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.players) cfg.players = p.players;
+    if (p.level) cfg.level = p.level;
+    if (p.speed !== undefined){
+      const s = SPEED_STEPS.find(function(x){ return x.ms === p.speed; });
+      if (s) SPEED.ms = s.ms;
+    }
+  }catch(e){}
+}
+function savePrefs(){
+  try{
+    localStorage.setItem('niumou.prefs', JSON.stringify({ players: cfg.players, level: cfg.level, speed: SPEED.ms }));
+  }catch(e){}
+}
+
+/* ============================================================
+   屏幕切换
+   ============================================================ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(el){ el.classList.remove('on'); });
+  const el = $('s-' + id);
+  if (el) el.classList.add('on');
+  if (id === 'game') layoutSizes();
+}
+
+document.querySelectorAll('[data-back]').forEach(function(b){
+  b.addEventListener('click', function(){ show(b.dataset.back); });
+});
+
+$('go-mode').addEventListener('click', function(){ show('mode'); });
+$('go-settings').addEventListener('click', function(){ refreshSettings(); show('settings'); });
+$('go-single').addEventListener('click', function(){ syncSetupUI(); show('setup'); });
+$('go-online').addEventListener('click', function(){ show('online'); });
+$('btn-home').addEventListener('click', function(){
+  if (MODE === 'mp'){
+    showMask('<h2>离开牌局</h2><p class="desc">离开后你的座位会交给自动出牌，房间不会散。</p>' +
+      '<button class="btn primary" id="btn-mp-exit">离开</button>' +
+      '<button class="btn plain" id="btn-mp-stay">继续打</button>');
+    $('btn-mp-exit').addEventListener('click', function(){ hideMask(); leaveRoom(); });
+    $('btn-mp-stay').addEventListener('click', hideMask);
+    return;
+  }
+  if (busy) return;
+  confirmBackHome();
+});
+
+/* ============================================================
+   单机配置
+   ============================================================ */
+function syncSetupUI(){
+  document.querySelectorAll('#opt-players .opt').forEach(function(b){
+    b.classList.toggle('on', Number(b.dataset.n) === cfg.players);
+  });
+  document.querySelectorAll('#opt-level .opt').forEach(function(b){
+    b.classList.toggle('on', b.dataset.l === cfg.level);
+  });
+}
+document.querySelectorAll('#opt-players .opt').forEach(function(b){
+  b.addEventListener('click', function(){
+    cfg.players = Number(b.dataset.n);
+    savePrefs();
+    syncSetupUI();
+  });
+});
+document.querySelectorAll('#opt-level .opt').forEach(function(b){
+  b.addEventListener('click', function(){
+    cfg.level = b.dataset.l;
+    savePrefs();
+    syncSetupUI();
+  });
+});
+$('btn-start').addEventListener('click', function(){
+  show('game');
+  newGame();
+});
+
+/* ============================================================
+   设置
+   ============================================================ */
+function refreshSettings(){
+  const s = SPEED_STEPS.find(function(x){ return x.ms === SPEED.ms; }) || SPEED_STEPS[0];
+  $('v-speed').textContent = s.t;
+  $('v-level').textContent = LEVEL_NAME[cfg.level];
+}
+$('set-speed').addEventListener('click', function(){
+  let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
+  i = (i + 1) % SPEED_STEPS.length;
+  SPEED.ms = SPEED_STEPS[i].ms;
+  $('btn-speed').textContent = SPEED_STEPS[i].t;
+  savePrefs();
+  refreshSettings();
+});
+$('set-level').addEventListener('click', function(){
+  const keys = ['easy', 'normal', 'hard'];
+  const i = (keys.indexOf(cfg.level) + 1) % 3;
+  cfg.level = keys[i];
+  savePrefs();
+  refreshSettings();
+});
+$('set-rules').addEventListener('click', showRules);
+$('set-share').addEventListener('click', showShare);
+
+/* ---------- App 内置：更新源与检查更新（只在手机 App 里出现） ---------- */
+function appBridge(){ return (typeof window.NtwApp !== 'undefined') ? window.NtwApp : null; }
+function refreshSrcLabel(){
+  const br = appBridge();
+  if (!br) return;
+  let s = '';
+  try { s = br.getSource() || ''; } catch(e){}
+  $('v-src').textContent = s ? s.replace(/^https?:\/\//, '').slice(0, 28) : '未设置';
+}
+if (appBridge()){
+  $('set-update').style.display = '';
+  $('set-src').style.display = '';
+  refreshSrcLabel();
+  try { const _v = appBridge().getVersion(); if (_v) $('app-ver').textContent = 'v' + _v; } catch(e){}
+  $('set-update').addEventListener('click', function(){
+    toast('正在检查游戏和安装包…');
+    try { appBridge().checkNow(); } catch(e){ toast('检查失败'); }
+  });
+  $('set-src').addEventListener('click', function(){
+    let cur = '';
+    try { cur = appBridge().getSource() || ''; } catch(e){}
+    showMask('<h2>更新源</h2>' +
+      '<p class="desc">填发布目录的地址，或其中 index.html 的完整地址。App 用它拉最新网页；' +
+      '同目录若读到 version.json，还会提示更新安装包。留空则只用内置版本。</p>' +
+      '<input class="inp" id="src-in" placeholder="http://192.168.1.5:8080/index.html" value="' + esc(cur) + '">' +
+      '<button class="btn primary" id="btn-src-save">保存并立即更新</button>' +
+      '<button class="btn plain" id="btn-src-cancel">取消</button>');
+    $('btn-src-save').addEventListener('click', function(){
+      const v = $('src-in').value.trim();
+      try { appBridge().setSource(v); } catch(e){}
+      refreshSrcLabel();
+      hideMask();
+      toast(v ? '已保存，正在拉取' : '已清空更新源');
+      if (v){ try { appBridge().checkNow(); } catch(e){} }
+    });
+    $('btn-src-cancel').addEventListener('click', hideMask);
+  });
+}
+
+/* ============================================================
+   弹层
+   ============================================================ */
+function showMask(html){
+  $('panel').innerHTML = html;
+  $('mask').classList.add('on');
+}
+function hideMask(){
+  $('mask').classList.remove('on');
+}
+$('mask').addEventListener('click', function(e){
+  if (e.target === $('mask')) hideMask();
+});
+
+function showRules(){
+  showMask(
+    '<h2>怎么玩</h2>' +
+    '<p class="desc">104 张牌，桌上 4 行，每行最多 5 张。</p>' +
+    '<div class="rules">' +
+      '1. 每人 10 张手牌，每回合同时出 1 张。<br>' +
+      '2. 十张牌按数字<b>从小到大</b>依次落桌。<br>' +
+      '3. 每张牌放到「行尾比自己小、且差距最小」的那一行。<br>' +
+      '4. 如果它是这一行的<b>第 6 张</b>，整行 5 张归你。<br>' +
+      '5. 如果它比所有行尾都小，你<b>自己选一行</b>收走。<br>' +
+      '6. 牛头是负分：5 结尾 2 个、10 的倍数 3 个、11 的倍数 5 个、55 是 7 个，其余 1 个。<br>' +
+      '7. 十回合一轮，累计到 66 分结束，<b>牛头最少的人赢</b>。' +
+    '</div>' +
+    '<button class="btn primary" id="btn-close-rules">知道了</button>'
+  );
+  $('btn-close-rules').addEventListener('click', hideMask);
+}
+
+/* 分享 */
+function shareUrl(){
+  const loc = location.href.split('#')[0];
+  if (loc.indexOf('file:') === 0) return '';
+  return loc;
+}
+let SHARE_NOW = { text: '', title: '牛头王' };
+async function doShare(platform){
+  const url = shareUrl();
+  const text = SHARE_NOW.text + (url ? ' ' + url : '');
+  if (navigator.share){
+    try{
+      await navigator.share({ title: SHARE_NOW.title, text: SHARE_NOW.text, url: url || undefined });
+      return;
+    }catch(e){}
+  }
+  copyText(text);
+  toast('已复制，去' + (platform === 'qq' ? 'QQ' : platform === 'link' ? '浏览器' : '微信') + '粘贴给好友');
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).catch(function(){ fallbackCopy(t); });
+  } else {
+    fallbackCopy(t);
+  }
+}
+function fallbackCopy(t){
+  const ta = document.createElement('textarea');
+  ta.value = t;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  ta.remove();
+}
+function showShare(room){
+  const code = room || '';
+  SHARE_NOW = code
+    ? { title: '牛头王 · 房间 ' + code, text: '来打一局牛头王，房间号 ' + code + '，打开游戏 → 联机 → 加入房间。' }
+    : { title: '牛头王', text: SHARE_TEXT };
+  showMask(
+    '<h2>' + (code ? '邀请好友' : '分享游戏') + '</h2>' +
+    '<p class="desc">' + (code ? '房间号 <b>' + esc(code) + '</b> 一起发过去，对方点链接进来输入房号即可。' : '发给朋友，开黑时点同一个链接就能进同一局。') + '</p>' +
+    '<div class="share-grid">' +
+      '<button class="share-item" data-p="wechat"><span class="share-ico wx">微</span>微信好友</button>' +
+      '<button class="share-item" data-p="qq"><span class="share-ico qq">Q</span>QQ 好友</button>' +
+      '<button class="share-item" data-p="link"><span class="share-ico link">链</span>复制链接</button>' +
+    '</div>' +
+    '<button class="btn plain" id="btn-close-share">取消</button>'
+  );
+  document.querySelectorAll('.share-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      doShare(b.dataset.p);
+      hideMask();
+    });
+  });
+  $('btn-close-share').addEventListener('click', hideMask);
+}
+
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('on'); }, 1600);
+}
+
+/* ============================================================
+   对局
+   ============================================================ */
+function newGame(){
+  $('hdr-room').style.display = 'none';
+  const deck = shuffle(makeDeck());
+  const seats = [];
+  for (let i = 0; i < cfg.players; i++){
+    const human = i === 0;
+    seats.push({
+      name: human ? '你' : AI_NAMES[(i - 1) % AI_NAMES.length],
+      human: human,
+      hand: [], taken: [], roundTaken: [], total: 0, pending: null
+    });
+  }
+  for (let i = 0; i < cfg.players; i++){
+    seats[i].hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; });
+  }
+  const rows = [];
+  for (let i = 0; i < 4; i++) rows.push([deck.pop()]);
+
+  S = { seats: seats, rows: rows, round: 1, turn: 1, phase: 'play', over: false };
+  sel = null;
+  busy = false;
+  chooseMode = false;
+  renderAll();
+}
+
+function playerPick(){
+  if (!sel || busy || S.over) return;
+  const card = sel;
+  const idx = S.seats[0].hand.findIndex(function(c){ return c.v === card.v; });
+  if (idx < 0) return;
+  S.seats[0].hand.splice(idx, 1);
+  sel = null;
+  S.seats[0].pending = card;
+  doRound(card);
+}
+
+function aiPicks(){
+  const worlds = cfg.level === 'hard' ? 26 : (cfg.level === 'easy' ? 6 : 12);
+  const picks = [];
+  for (let i = 1; i < S.seats.length; i++){
+    const s = S.seats[i];
+    if (!s.hand.length) continue;
+    let card;
+    if (cfg.level === 'easy' && Math.random() < 0.3){
+      card = s.hand[Math.floor(Math.random() * s.hand.length)];
+    } else {
+      card = aiChoose(i, S, worlds);
+    }
+    if (!card) card = s.hand[0];
+    const k = s.hand.findIndex(function(c){ return c.v === card.v; });
+    if (k < 0) continue;
+    s.hand.splice(k, 1);
+    s.pending = card;
+    picks.push({ i: i, card: card });
+  }
+  return picks;
+}
+
+async function doRound(myCard){
+  busy = true;
+  renderHand();
+  renderBar();
+
+  const plays = [{ i: 0, card: myCard }].concat(aiPicks());
+  S.phase = 'reveal';
+  renderStrip(plays);
+  await sleep(520);
+
+  const order = resolveOrder(plays);
+  const done = {};
+  for (const pl of order){
+    if (S.over) break;
+    const seat = S.seats[pl.i];
+    markStrip(pl.i);
+    await sleep(240);
+
+    const legal = [];
+    for (let k = 0; k < S.rows.length; k++){
+      const last = S.rows[k][S.rows[k].length - 1];
+      if (last.v < pl.card.v) legal.push({ i: k, last: last.v });
+    }
+
+    let choose;
+    if (legal.length === 0 && seat.human){
+      choose = await askRow(pl.card);
+    }
+
+    const res = placeCard(S.rows, pl.card, choose);
+    if (res.took){
+      seat.taken = seat.taken.concat(res.took);
+      seat.roundTaken = seat.roundTaken.concat(res.took);
+    }
+
+    renderBoard(pl.card.v);
+    const targetEl = $('row-' + res.row);
+    if (targetEl) targetEl.classList.add('target');
+    await sleep(60);
+
+    const newEl = document.querySelector('.card[data-fresh="' + pl.card.v + '"]');
+    const fromEl = document.querySelector('[data-strip="' + pl.i + '"] .card');
+    if (newEl && fromEl){
+      await fly(fromEl, newEl, pl.card);
+      newEl.classList.add('pop');
+    }
+    done[pl.i] = 1;
+    renderStrip(plays, done);
+    renderScores();
+    await sleep(res.took ? 520 : 240);
+    if (targetEl) targetEl.classList.remove('target');
+
+    if (res.took){
+      toast(seat.name + ' 收走 ' + bullsOf(res.took) + ' 个牛头');
+      await sleep(420);
+    }
+  }
+
+  S.turn = Math.min(11, S.turn + 1);
+  await sleep(220);
+
+  S.phase = 'play';
+  busy = false;
+  renderAll();
+  if (S.seats[0].hand.length === 0) endRound();
+}
+
+function endRound(){
+  const lines = [];
+  let anyOver = false;
+  for (const s of S.seats){
+    const got = bullsOf(s.roundTaken);
+    s.total += got;
+    if (s.total >= 66) anyOver = true;
+    lines.push({ name: s.name, human: s.human, got: got, total: s.total });
+    s.roundTaken = [];
+    s.pending = null;
+  }
+  S.phase = 'roundEnd';
+  busy = false;
+  renderAll();
+  if (anyOver){
+    S.over = true;
+    showGameEnd(lines);
+  } else {
+    showRoundEnd(lines);
+  }
+}
+
+function nextRound(){
+  const deck = shuffle(makeDeck());
+  for (const s of S.seats){
+    s.hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; });
+    s.taken = []; s.roundTaken = [];
+  }
+  S.rows = [];
+  for (let i = 0; i < 4; i++) S.rows.push([deck.pop()]);
+  S.round += 1;
+  S.turn = 1;
+  S.phase = 'play';
+  sel = null;
+  busy = false;
+  hideMask();
+  renderAll();
+}
+
+function askRow(card){
+  return new Promise(function(resolve){
+    chooseMode = true;
+    chooseResolve = resolve;
+    $('hint').textContent = '这张 ' + card.v + ' 比所有行尾都小，点一行收走';
+    for (let i = 0; i < 4; i++) $('row-' + i).classList.add('choosable');
+    renderBar();
+  });
+}
+function pickRow(i){
+  if (!chooseMode) return;
+  chooseMode = false;
+  for (let k = 0; k < 4; k++) $('row-' + k).classList.remove('choosable');
+  const r = chooseResolve;
+  chooseResolve = null;
+  renderBar();
+  if (r) r(i);
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function decadeTint(v){
+  const d = Math.floor((v - 1) / 10);
+  const hue = (d * 34 + 200) % 360;
+  return 'hsl(' + hue + ',42%,95%)';
+}
+function cardHTML(card, extra, fresh){
+  const b = card.b;
+  let ico = '';
+  for (let i = 0; i < b; i++) ico += '<svg><use href="#bi"/></svg>';
+  return '<div class="card b' + b + (extra ? ' ' + extra : '') + '" data-v="' + card.v + '"' +
+           (fresh ? ' data-fresh="' + card.v + '"' : '') + '>' +
+           '<i class="cb"></i>' +
+           '<span class="cn">' + card.v + '</span>' +
+           '<span class="num">' + card.v + '</span>' +
+           (b >= 5 ? '<i class="warn">' + (b >= 7 ? '!!' : '!') + '</i>' : '') +
+           '<span class="bl">' + ico + '</span>' +
+         '</div>';
+}
+function renderHomeFan(){
+  const box = $('home-fan');
+  if (!box || box.childNodes.length) return;
+  [7, 15, 60, 22, 55].forEach(function(v){
+    const d = document.createElement('div');
+    d.className = 'fan-slot';
+    d.innerHTML = cardHTML(cardOf(v));
+    box.appendChild(d);
+  });
+}
+function renderAll(){
+  if (!S) return;
+  renderHeader();
+  renderScores();
+  renderBoard();
+  renderHand();
+  renderStrip(null);
+  renderBar();
+  layoutSizes();
+}
+function renderHeader(){
+  $('hdr-round').textContent = S.round;
+  $('hdr-turn').textContent = Math.min(S.turn, 10);
+}
+function rbCls(n){ return n >= 10 ? 'w3' : n >= 5 ? 'w2' : n > 0 ? 'w1' : ''; }
+function takenHTML(name, cards, baseTotal){
+  const got = bullsOf(cards);
+  const base = baseTotal || 0;
+  const total = base + got;
+  const left = Math.max(0, 66 - total);
+  const sorted = cards.slice().sort(function(a, b){ return a.v - b.v; });
+  let grid = '';
+  sorted.forEach(function(c){ grid += cardHTML(c); });
+  let line;
+  if (!cards.length){
+    line = base
+      ? '本轮还没收过牌，一头都没欠（之前累计 ' + base + ' 头，还差 ' + left + ' 头到 66）。'
+      : '本轮还没收过牌，一头都没欠。';
+  } else if (!base){
+    line = '本轮已收 <b>' + got + '</b> 头（' + cards.length + ' 张牌），还没有历史欠账' +
+           (left ? '，再收 ' + left + ' 头就到 66。' : '，已经到 66 了。');
+  } else {
+    line = '本轮已收 <b>' + got + '</b> 头（' + cards.length + ' 张牌）；之前累计 ' + base + ' 头，合计 <b>' + total + '</b> 头' +
+           (left ? '，再收 ' + left + ' 头就到 66。' : '，已经到 66 了。');
+  }
+  return '<h2>' + name + ' · 本轮</h2>' +
+    '<p class="desc">' + line + '</p>' +
+    (cards.length ? '<div class="taken-grid">' + grid + '</div>' : '') +
+    '<button class="btn primary" id="btn-close-taken">知道了</button>';
+}
+function bindTakenClose(){ const b = $('btn-close-taken'); if (b) b.addEventListener('click', hideMask); }
+function openTaken(i){
+  const s = S && S.seats[i];
+  if (!s) return;
+  showMask(takenHTML(s.name, s.roundTaken || [], s.total));
+  bindTakenClose();
+}
+function openTakenV(i){
+  const s = V && V.seats[i];
+  if (!s) return;
+  const cards = (s.taken || []).map(function(v){ return cardOf(v); });
+  showMask(takenHTML(s.name, cards, s.total));
+  bindTakenClose();
+}
+function renderScores(){
+  let html = '';
+  S.seats.forEach(function(s, i){
+    const got = bullsOf(s.roundTaken || []);
+    html += '<div class="chip' + (s.human ? ' me' : '') + '" data-seat="' + i + '">' +
+              '<span class="dot"></span><span>' + s.name + '</span><b>' + s.total + '</b>' +
+              '<span class="rb ' + rbCls(got) + '">+' + got + '</span>' +
+            '</div>';
+  });
+  const box = $('scores');
+  box.innerHTML = html;
+  box.querySelectorAll('.chip').forEach(function(el){
+    el.addEventListener('click', function(){ openTaken(Number(el.dataset.seat)); });
+  });
+}
+function renderBoard(freshValue){
+  let html = '';
+  for (let i = 0; i < 4; i++){
+    const row = S.rows[i];
+    let inner = '';
+    for (const c of row) inner += cardHTML(c, '', c.v === freshValue);
+    for (let k = row.length; k < 5; k++) inner += '<div class="slot"></div>';
+    html += '<div class="row' + (row.length >= 5 ? ' full' : '') + '" id="row-' + i + '">' + inner + '</div>';
+  }
+  $('board').innerHTML = html;
+}
+function renderHand(){
+  const hand = S.seats[0].hand;
+  let html = '';
+  for (const c of hand) html += cardHTML(c, sel && sel.v === c.v ? 'sel' : '');
+  const box = $('hand');
+  box.innerHTML = html;
+  box.querySelectorAll('.card').forEach(function(el){
+    el.addEventListener('click', function(){
+      if (busy || S.over) return;
+      const v = Number(el.dataset.v);
+      if (sel && sel.v === v) sel = null;
+      else sel = S.seats[0].hand.find(function(c){ return c.v === v; }) || null;
+      renderHand();
+      renderBar();
+    });
+  });
+}
+function renderStrip(plays, done){
+  const box = $('strip');
+  if (!plays){
+    box.innerHTML = '<span class="placeholder">' + (busy ? '' : '十张手牌同时打出，按数字从小到大结算') + '</span>';
+    return;
+  }
+  let html = '';
+  for (const p of plays){
+    html += '<div class="slotbox' + (done && done[p.i] ? ' done' : '') + '" data-strip="' + p.i + '">' +
+              '<div class="who">' + S.seats[p.i].name + '</div>' + cardHTML(p.card) +
+            '</div>';
+  }
+  box.innerHTML = html;
+}
+function markStrip(seatIdx){
+  document.querySelectorAll('.strip .slotbox').forEach(function(el){ el.classList.remove('live'); });
+  const el = document.querySelector('[data-strip="' + seatIdx + '"]');
+  if (el) el.classList.add('live');
+}
+function renderBar(){
+  const btn = $('btn-play');
+  const hint = $('hint');
+  if (chooseMode){ btn.disabled = true; return; }
+  if (busy){ btn.disabled = true; hint.textContent = '结算中…'; return; }
+  btn.disabled = !sel;
+  if (sel) hint.textContent = '已选 ' + sel.v + '（' + sel.b + ' 个牛头），确认出牌';
+  else hint.textContent = '选一张手牌，注意别让自己收牌';
+}
+function layoutSizes(){
+  const host = $('s-game');
+  const w = Math.min(host.clientWidth, 480) - 16;
+  let cw = Math.floor((w - 36) / 5);
+  const byHeight = Math.floor((window.innerHeight - 300) / 6 / 1.4);
+  cw = Math.min(cw, byHeight, 74);
+  cw = Math.max(cw, 42);
+  const ch = Math.round(cw * 1.4);
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  document.documentElement.style.setProperty('--ch', ch + 'px');
+  document.documentElement.style.setProperty('--cwm', Math.round(cw * 0.72) + 'px');
+  document.documentElement.style.setProperty('--chm', Math.round(ch * 0.72) + 'px');
+}
+function fly(fromEl, toEl, card){
+  return new Promise(function(resolve){
+    const f = fromEl.getBoundingClientRect();
+    const t = toEl.getBoundingClientRect();
+    const ghost = document.createElement('div');
+    ghost.className = 'ghost';
+    ghost.style.left = f.left + 'px';
+    ghost.style.top = f.top + 'px';
+    ghost.style.width = f.width + 'px';
+    ghost.style.height = f.height + 'px';
+    ghost.innerHTML = cardHTML(card);
+    const inner = ghost.querySelector('.card');
+    inner.style.width = f.width + 'px';
+    inner.style.height = f.height + 'px';
+    document.body.appendChild(ghost);
+    toEl.style.visibility = 'hidden';
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        ghost.style.transition = 'transform .28s cubic-bezier(.25,.7,.3,1)';
+        ghost.style.transform = 'translate(' + (t.left - f.left) + 'px,' + (t.top - f.top) + 'px) scale(' + (t.width / f.width) + ')';
+      });
+    });
+    setTimeout(function(){
+      toEl.style.visibility = 'visible';
+      ghost.remove();
+      resolve();
+    }, 300 / SPEED.ms);
+  });
+}
+
+/* ============================================================
+   结算与退出
+   ============================================================ */
+function showRoundEnd(lines){
+  let rows = '';
+  lines.forEach(function(l){
+    rows += '<li class="' + (l.human ? 'me' : '') + '">' +
+              '<span class="nm">' + l.name + '</span>' +
+              '<span class="v">本轮 <b>' + l.got + '</b> · 累计 ' + l.total + '</span></li>';
+  });
+  showMask(
+    '<h2>第 ' + S.round + ' 轮结束</h2>' +
+    '<p class="desc">牛头即负分，累计先到 66 分即结束整局，分最少的赢。</p>' +
+    '<ul class="rank">' + rows + '</ul>' +
+    '<button class="btn primary" id="btn-next">开始第 ' + (S.round + 1) + ' 轮</button>'
+  );
+  $('btn-next').addEventListener('click', nextRound);
+}
+function showGameEnd(lines){
+  const sorted = lines.slice().sort(function(a, b){ return a.total - b.total; });
+  let rows = '';
+  sorted.forEach(function(l, i){
+    rows += '<li class="' + (l.human ? 'me' : '') + '">' +
+              '<span class="nm">' + (i + 1) + '. ' + l.name +
+                (l.total >= 66 ? '<span class="tagline">到 66 分</span>' : '') + '</span>' +
+              '<span class="v">共 <b>' + l.total + '</b></span></li>';
+  });
+  const win = sorted[0].human;
+  showMask(
+    '<h2>' + (win ? '你赢了' : '这局输了') + '</h2>' +
+    '<p class="desc">' + (win ? '牛头最少，收得最干净。' : '分越低越好，这局牛头收多了。') + '</p>' +
+    '<ul class="rank">' + rows + '</ul>' +
+    '<button class="btn primary" id="btn-again">再来一局</button>' +
+    '<button class="btn plain" id="btn-exit">返回主界面</button>'
+  );
+  $('btn-again').addEventListener('click', function(){ hideMask(); newGame(); });
+  $('btn-exit').addEventListener('click', function(){ hideMask(); show('home'); });
+}
+function confirmBackHome(){
+  showMask(
+    '<h2>退出对局</h2>' +
+    '<p class="desc">当前这一局的进度会丢掉。</p>' +
+    '<button class="btn primary" id="btn-sure-exit">退出</button>' +
+    '<button class="btn plain" id="btn-cancel-exit">继续打</button>'
+  );
+  $('btn-sure-exit').addEventListener('click', function(){ hideMask(); show('home'); });
+  $('btn-cancel-exit').addEventListener('click', hideMask);
+}
+
+/* ============================================================
+   联机：P2P 传输层（Trystero/nostr 信令 + WebRTC 数据通道）
+   —— 不依赖任何自建服务器，也不需要公共 MQTT broker
+   ============================================================ */
+const APP_ID = 'niutouwang-v1';
+const NTW_RELAYS = [
+  'wss://yabu.me/v2',
+  'wss://relay.mostro.network',
+  'wss://nostr.sathoarder.com',
+  'wss://relay.fountain.fm',
+  'wss://nostr.data.haus'
+];
+const NTW_ICE = [
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+];
+const P2P = { mod: null, room: null, send: null, alive: false };
+
+/* 联机模块：优先用页面内嵌的打包副本（完全离线可用），失败再走 CDN */
+async function loadP2P(){
+  if (P2P.mod) return P2P.mod;
+  const secpEl = document.getElementById('ntwSecp');
+  const tryEl = document.getElementById('ntwTry');
+  if (secpEl && tryEl && secpEl.textContent.length > 5000 && tryEl.textContent.length > 3000){
+    try {
+      const nobleUrl = URL.createObjectURL(new Blob([secpEl.textContent], { type: 'text/javascript' }));
+      const txt = tryEl.textContent.replace('"/npm/@noble/secp256k1@3.0.0/+esm"', JSON.stringify(nobleUrl));
+      const mod = await import(URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })));
+      if (mod && mod.joinRoom){ P2P.mod = mod; return mod; }
+    } catch (e){}
+  }
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/trystero@0.21.8/src/nostr.js/+esm',
+    'https://fastly.jsdelivr.net/npm/trystero@0.21.8/src/nostr.js/+esm',
+    'https://esm.sh/trystero@0.21.8/nostr'
+  ];
+  for (const u of urls){
+    try {
+      const mod = await import(u);
+      if (mod && mod.joinRoom){ P2P.mod = mod; return mod; }
+    } catch (e){}
+  }
+  throw new Error('联机模块加载失败');
+}
+
+/* ============================================================
+   联机：网络与房间
+   ============================================================ */
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const NET = { cid: '', name: '', room: '', host: false, ready: false, closing: false, players: [], lastMsg: 0, myIdx: 0, peers: {}, peerMap: {}, hostPid: '' };
+let MODE = 'sp';
+let HG = null;              // 房主权威状态
+let V = null;               // 我方视图
+let MPsel = null;
+let MPanimating = false;
+let mpQueue = null;
+let hbTimer = null, hostTimer = null, joinTimer = null;
+
+function randCode(n){
+  let s = '';
+  for (let i = 0; i < n; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  return s;
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+  });
+}
+function ensureIdentity(){
+  let cid = '';
+  try { cid = localStorage.getItem('niumou.cid') || ''; } catch(e){}
+  if (cid.length < 8){
+    cid = randCode(10);
+    try { localStorage.setItem('niumou.cid', cid); } catch(e){}
+  }
+  NET.cid = cid;
+  let nm = '';
+  try { nm = localStorage.getItem('niumou.name') || ''; } catch(e){}
+  NET.name = nm || ('玩家' + randCode(2));
+}
+function saveName(nm){
+  NET.name = nm;
+  try { localStorage.setItem('niumou.name', nm); } catch(e){}
+}
+
+function netSetStatus(state){
+  const map = { connecting: ['wait', '连接中'], wait: ['wait', '等待中'], online: ['on', '已连接'], offline: ['off', '已断开'], idle: ['', '未连接'] };
+  const m = map[state] || map.idle;
+  ['net-dot', 'net-dot-2'].forEach(function(id){
+    const el = $(id);
+    if (el) el.className = m[0];
+  });
+  ['net-text', 'net-text-2'].forEach(function(id){
+    const el = $(id);
+    if (el) el.textContent = m[1];
+  });
+}
+
+function netConnect(room, isHost, cb){
+  NET.room = room;
+  NET.host = isHost;
+  NET.peers = {};
+  NET.peerMap = {};
+  NET.hostPid = '';
+  NET.closing = false;
+  startSession(cb);
+}
+
+async function startSession(cb){
+  netSetStatus('connecting');
+  let m = null;
+  try { m = await loadP2P(); }
+  catch (e){ netSetStatus('offline'); if (cb) cb(e); return; }
+  if (NET.closing) return;
+
+  let room = null;
+  try {
+    room = m.joinRoom({
+      appId: APP_ID,
+      relayUrls: NTW_RELAYS,
+      rtcConfig: { iceServers: NTW_ICE }
+    }, 'ntw' + NET.room);
+  } catch (e){ netSetStatus('offline'); if (cb) cb(e); return; }
+
+  P2P.room = room;
+  const act = room.makeAction('m');
+  P2P.send = act[0];
+  const rx = act[1];
+
+  NET.ready = true;
+  netSetStatus('wait');
+
+  rx(function(data, pid){
+    NET.lastMsg = Date.now();
+    if (!P2P.alive){ P2P.alive = true; netSetStatus('online'); }
+    onNetMsg(data, pid);
+  });
+  room.onPeerJoin(function(pid){
+    netSetStatus('online');
+    if (!NET.host) netSendToPeer(pid, { t: 'hi', cid: NET.cid, name: NET.name });
+  });
+  room.onPeerLeave(function(pid){
+    const cid = NET.peers[pid];
+    delete NET.peers[pid];
+    if (cid && NET.peerMap[cid] === pid) delete NET.peerMap[cid];
+    if (NET.host){
+      if (cid) hostOnBye(cid);
+    } else if (cid && NET.players.length && cid === NET.players[0].cid){
+      toast('房主离开了房间');
+    }
+  });
+
+  if (cb) cb(null);
+}
+
+function netSend(obj){
+  if (!P2P.send || !NET.ready) return;
+  try { P2P.send(obj); } catch (e){}
+}
+function netSendTo(cid, obj){
+  const pid = NET.peerMap[cid];
+  if (!pid) return;
+  netSendToPeer(pid, obj);
+}
+function netSendToPeer(pid, obj){
+  if (!P2P.send || !NET.ready || !pid) return;
+  try { P2P.send(obj, [pid]); } catch (e){}
+}
+
+function startNetTimers(){
+  stopNetTimers();
+  hbTimer = setInterval(function(){
+    if (!NET.host && !NET.players.length) netSend({ t: 'hi', cid: NET.cid, name: NET.name });
+    else netSend({ t: 'hb', cid: NET.cid, name: NET.name });
+    if (MODE === 'mp' && NET.ready && NET.lastMsg && Date.now() - NET.lastMsg > 15000){
+      toast('房主好像掉线了…');
+      NET.lastMsg = Date.now();
+    }
+  }, 3000);
+}
+function stopNetTimers(){
+  if (hbTimer){ clearInterval(hbTimer); hbTimer = null; }
+  if (hostTimer){ clearInterval(hostTimer); hostTimer = null; }
+  if (joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
+}
+
+function leaveRoom(silent){
+  netSend({ t: 'bye', cid: NET.cid });
+  NET.closing = true;
+  stopNetTimers();
+  if (P2P.room){ try { P2P.room.leave(); } catch(e){} }
+  P2P.room = null; P2P.send = null; P2P.alive = false;
+  NET.ready = false; NET.players = []; NET.room = ''; NET.peers = {}; NET.peerMap = {}; NET.hostPid = '';
+  HG = null; V = null; MPsel = null; MPanimating = false; mpQueue = null;
+  MODE = 'sp';
+  $('hdr-room').style.display = 'none';
+  netSetStatus('idle');
+  hideMask();
+  if (!silent) show('online');
+}
+
+/* ---------- 消息分发 ---------- */
+function onNetMsg(m, pid){
+  if (!m || typeof m !== 'object') return;
+  if (m.cid && m.cid === NET.cid && (m.t === 'hi' || m.t === 'hb' || m.t === 'ac')) return;
+  if (pid && m.cid && (m.t === 'hi' || m.t === 'hb' || m.t === 'ac')){
+    NET.peers[pid] = m.cid;
+    NET.peerMap[m.cid] = pid;
+    if (m.t !== 'ac' && !NET.host && !NET.hostPid) NET.hostPid = pid;
+  }
+  if (m.to && m.to !== NET.cid) return;
+  if (m.t !== 'hb') NET.lastMsg = Date.now();
+
+  if (NET.host){
+    if (m.t === 'hi') hostOnHi(m);
+    else if (m.t === 'ac') hostAc(m.cid, m.v);
+    else if (m.t === 'bye') hostOnBye(m.cid);
+    else if (m.t === 'hb' && HG){
+      const s = HG.seats.find(function(x){ return x.cid === m.cid; });
+      if (s){
+        s.lastSeen = Date.now();
+        if (!s.connected){ s.connected = true; hostPush(null); }
+        if (m.name && m.name !== s.name){ s.name = m.name; hostPush(null); }
+      }
+    }
+    return;
+  }
+
+  if (m.t === 'lb'){
+    NET.players = m.players || [];
+    if (joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
+    if ($('s-lobby').classList.contains('on')) renderPlayers();
+    return;
+  }
+  if (m.t === 'go'){
+    MODE = 'mp'; MPsel = null; V = null;
+    hideMask();
+    $('hdr-room').style.display = '';
+    $('hdr-room').textContent = NET.room;
+    show('game');
+    $('hand').innerHTML = '';
+    $('strip').innerHTML = '<span class="placeholder">等待发牌…</span>';
+    return;
+  }
+  if (m.t === 'busy'){
+    toast('这一局已经开始了，等下一局吧');
+    leaveRoom();
+    return;
+  }
+  if (m.t === 'gs'){ applyGS(m); return; }
+}
+
+/* ---------- 大厅（房主） ---------- */
+function hostOnHi(m){
+  if (!m.cid) return;
+  if (!HG){
+    const ex = NET.players.find(function(p){ return p.cid === m.cid; });
+    if (ex){ if (m.name) ex.name = m.name; }
+    else if (NET.players.length < 5) NET.players.push({ cid: m.cid, name: m.name || '玩家' });
+    broadcastLobby();
+  } else {
+    const s = HG.seats.find(function(x){ return x.cid === m.cid; });
+    if (s){ s.connected = true; s.lastSeen = Date.now(); if (m.name) s.name = m.name; hostPush(null); }
+    else netSendTo(m.cid, { t: 'busy' });
+  }
+}
+function hostOnBye(cid){
+  if (!HG){
+    NET.players = NET.players.filter(function(p){ return p.cid !== cid; });
+    broadcastLobby();
+  } else {
+    const s = HG.seats.find(function(x){ return x.cid === cid; });
+    if (s){ s.connected = false; hostPush(null); }
+  }
+}
+function broadcastLobby(){
+  netSend({ t: 'lb', players: NET.players });
+  if ($('s-lobby').classList.contains('on')) renderPlayers();
+}
+
+/* ---------- 大厅（界面） ---------- */
+function enterLobby(){
+  $('lobby-code').textContent = NET.room;
+  $('name-in').value = NET.name;
+  $('hdr-room').style.display = '';
+  $('hdr-room').textContent = NET.room;
+  renderPlayers();
+  show('lobby');
+  startNetTimers();
+}
+function renderPlayers(){
+  let html = '';
+  NET.players.forEach(function(p, i){
+    html += '<div class="prow' + (p.cid === NET.cid ? ' me' : '') + '">' +
+              '<i class="pdot"></i><span class="pname">' + esc(p.name) + '</span>' +
+              (i === 0 ? '<span class="tag">房主</span>' : '') +
+              (p.cid === NET.cid ? '<span class="tag you">你</span>' : '') +
+            '</div>';
+  });
+  if (!NET.players.length) html = '<div class="prow"><span class="pname" style="color:#9aa4b1">还没有人</span></div>';
+  $('plist').innerHTML = html;
+  $('lobby-count').textContent = NET.players.length;
+
+  const btn = $('btn-lobby-action');
+  if (NET.host){
+    btn.disabled = NET.players.length < 2;
+    btn.textContent = NET.players.length < 2 ? '等待玩家加入' : '开始对局（' + NET.players.length + ' 人）';
+    $('lobby-tip').textContent = NET.players.length < 2 ? '把房号发给朋友，至少 2 人才能开局' : '人齐了就可以开始';
+  } else {
+    btn.disabled = true;
+    btn.textContent = '等待房主开始';
+    $('lobby-tip').textContent = '房主开始后会自动进入牌桌';
+  }
+}
+
+$('btn-create-room').addEventListener('click', function(){
+  if (NET.ready) return;
+  const empty = !$('room-code').value.trim();
+  const code = empty ? randCode(4) : $('room-code').value.trim().toUpperCase().slice(0, 4);
+  if (code.length !== 4){ toast('房号是 4 位'); return; }
+  ensureIdentity();
+  NET.players = [{ cid: NET.cid, name: NET.name }];
+  netConnect(code, true, function(err){
+    if (err){ toast('连不上联机服务，检查网络'); return; }
+    netSend({ t: 'hi', cid: NET.cid, name: NET.name });
+    broadcastLobby();
+    enterLobby();
+  });
+});
+
+$('btn-join-room').addEventListener('click', function(){
+  if (NET.ready) return;
+  const code = $('room-code').value.trim().toUpperCase();
+  if (code.length !== 4){ toast('请输入 4 位房号'); return; }
+  ensureIdentity();
+  netConnect(code, false, function(err){
+    if (err){ toast('连不上联机服务，检查网络'); return; }
+    netSend({ t: 'hi', cid: NET.cid, name: NET.name });
+    $('lobby-code').textContent = code;
+    $('name-in').value = NET.name;
+    $('plist').innerHTML = '<div class="prow"><span class="pname" style="color:#9aa4b1">正在进入房间…</span></div>';
+    $('lobby-count').textContent = '1';
+    $('btn-lobby-action').textContent = '等待房主开始';
+    $('btn-lobby-action').disabled = true;
+    show('lobby');
+    startNetTimers();
+    joinTimer = setTimeout(function(){
+      if ($('s-lobby').classList.contains('on') && !NET.players.length){
+        toast('没找到这个房间，确认房号或让房主先建房');
+        leaveRoom();
+      }
+    }, 7000);
+  });
+});
+
+$('btn-leave-room').addEventListener('click', function(){
+  const inGame = HG || (MODE === 'mp');
+  if (inGame){
+    showMask('<h2>离开房间</h2><p class="desc">牌局进行中，离开后这一局就交给你自己的座位自动出牌。</p>' +
+      '<button class="btn primary" id="btn-leave-yes">离开</button><button class="btn plain" id="btn-leave-no">留下</button>');
+    $('btn-leave-yes').addEventListener('click', function(){ hideMask(); leaveRoom(); });
+    $('btn-leave-no').addEventListener('click', hideMask);
+  } else leaveRoom();
+});
+$('btn-copy-code').addEventListener('click', function(){
+  copyText('牛头王 房间号 ' + NET.room);
+  toast('房号已复制');
+});
+$('btn-invite').addEventListener('click', function(){ showShare(NET.room); });
+$('name-in').addEventListener('change', function(){
+  const nm = $('name-in').value.trim().slice(0, 8) || NET.name;
+  saveName(nm);
+  $('name-in').value = nm;
+  netSend({ t: 'hi', cid: NET.cid, name: nm });
+  if (NET.host){
+    const me = NET.players.find(function(p){ return p.cid === NET.cid; });
+    if (me) me.name = nm;
+    broadcastLobby();
+  }
+});
+$('btn-lobby-action').addEventListener('click', function(){
+  if (!NET.host || NET.players.length < 2) return;
+  hostStart();
+});
+
+/* ============================================================
+   联机：房主逻辑
+   ============================================================ */
+function hostStart(){
+  if (!NET.players.length) return;
+  const ps = NET.players.slice(0, 5);
+  const deck = shuffle(makeDeck());
+  HG = {
+    seats: ps.map(function(p){
+      return { cid: p.cid, name: p.name, hand: [], taken: [], roundTaken: [], total: 0, pending: null, connected: true, lastSeen: Date.now() };
+    }),
+    rows: [], round: 1, turn: 1, over: false, phase: 'collect', waitFrom: Date.now(), nextAt: 0
+  };
+  HG.seats.forEach(function(s){ s.hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; }); });
+  for (let i = 0; i < 4; i++) HG.rows.push([deck.pop()]);
+  netSend({ t: 'go', seats: HG.seats.map(function(s){ return { cid: s.cid, name: s.name }; }) });
+  startHostTimer();
+  hostPush(null);
+}
+
+function hostPacket(idx, anim){
+  const s = HG.seats[idx];
+  const p = {
+    t: 'gs', to: s.cid, i: idx,
+    round: HG.round, turn: HG.turn, phase: HG.phase, over: HG.over,
+    rows: HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); }),
+    seats: HG.seats.map(function(x){
+      return {
+        name: x.name, total: x.total, hand: x.hand.length, connected: x.connected, pending: !!x.pending,
+        got: bullsOf(x.roundTaken || []),
+        taken: (x.roundTaken || []).map(function(c){ return c.v; })
+      };
+    }),
+    you: s.hand.map(function(c){ return c.v; })
+  };
+  if (anim) p.anim = anim;
+  return p;
+}
+function hostPush(anim){
+  if (!HG) return;
+  HG.seats.forEach(function(s, idx){
+    const p = hostPacket(idx, anim);
+    if (s.cid === NET.cid) applyGS(p);
+    else netSendTo(s.cid, p);
+  });
+}
+
+function hostAc(cid, v){
+  if (!HG || HG.phase !== 'collect') return;
+  const idx = HG.seats.findIndex(function(s){ return s.cid === cid; });
+  if (idx < 0) return;
+  const s = HG.seats[idx];
+  if (s.pending) return;
+  const k = s.hand.findIndex(function(c){ return c.v === v; });
+  if (k < 0) return;
+  s.pending = s.hand.splice(k, 1)[0];
+  s.lastSeen = Date.now();
+  s.connected = true;
+  hostPush(null);
+  setTimeout(hostTryResolve, 350);
+}
+
+function hostTryResolve(){
+  if (!HG || HG.phase !== 'collect') return;
+  const now = Date.now();
+  HG.seats.forEach(function(s){
+    if (s.pending || !s.hand.length) return;
+    if (!s.connected || now - s.lastSeen > 12000){
+      s.pending = greedyBest(s.hand, HG.rows) || s.hand[0];
+      s.auto = true;
+      const k = s.hand.findIndex(function(c){ return c.v === s.pending.v; });
+      if (k >= 0) s.hand.splice(k, 1);
+    }
+  });
+  const waiting = HG.seats.filter(function(s){ return s.hand.length && !s.pending; });
+  if (waiting.length) return;
+  hostResolve();
+}
+
+function hostResolve(){
+  if (!HG || HG.phase !== 'collect') return;
+  const plays = [];
+  HG.seats.forEach(function(s, i){ if (s.pending) plays.push({ i: i, card: s.pending }); });
+  if (!plays.length) return;
+  HG.phase = 'resolving';
+
+  const order = resolveOrder(plays);
+  const steps = [];
+  order.forEach(function(pl){
+    const seat = HG.seats[pl.i];
+    const res = placeCard(HG.rows, pl.card, null);
+    if (res.took){
+      seat.taken = seat.taken.concat(res.took);
+      seat.roundTaken = seat.roundTaken.concat(res.took);
+    }
+    seat.pending = null;
+    steps.push({
+      i: pl.i, v: pl.card.v, row: res.row,
+      took: res.took ? res.took.map(function(c){ return c.v; }) : [],
+      rows: HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); })
+    });
+  });
+
+  HG.turn = Math.min(11, HG.turn + 1);
+  const anim = { plays: order.map(function(p){ return { i: p.i, v: p.card.v }; }), steps: steps };
+
+  const roundOver = HG.seats.every(function(s){ return s.hand.length === 0 && !s.pending; });
+  if (roundOver){
+    const ranking = [];
+    let anyOver = false;
+    HG.seats.forEach(function(s, i){
+      const got = bullsOf(s.roundTaken);
+      s.total += got;
+      s.roundTaken = [];
+      if (s.total >= 66) anyOver = true;
+      ranking.push({ i: i, name: s.name, got: got, total: s.total });
+    });
+    anim.roundEnd = { ranking: ranking, over: anyOver };
+    HG.phase = anyOver ? 'over' : 'roundEnd';
+    HG.over = anyOver;
+    HG.nextAt = Date.now() + 5200;
+  } else {
+    HG.phase = 'collect';
+    HG.waitFrom = Date.now();
+  }
+  hostPush(anim);
+}
+
+function hostNextRound(){
+  if (!HG || HG.over) return;
+  const deck = shuffle(makeDeck());
+  HG.seats.forEach(function(s){
+    s.hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; });
+    s.taken = []; s.roundTaken = []; s.pending = null;
+  });
+  HG.rows = [];
+  for (let i = 0; i < 4; i++) HG.rows.push([deck.pop()]);
+  HG.round += 1;
+  HG.turn = 1;
+  HG.phase = 'collect';
+  HG.waitFrom = Date.now();
+  hostPush(null);
+}
+
+function startHostTimer(){
+  if (hostTimer) clearInterval(hostTimer);
+  hostTimer = setInterval(function(){
+    if (!HG) return;
+    const now = Date.now();
+    let needCheck = false;
+    HG.seats.forEach(function(s){
+      if (s.cid === NET.cid) { s.connected = true; s.lastSeen = now; return; }
+      if (now - s.lastSeen > 12000){
+        s.connected = false;
+        if (HG.phase === 'collect' && s.hand.length && !s.pending) needCheck = true;
+      }
+    });
+    if (needCheck) hostTryResolve();
+    if (HG.phase === 'collect'){
+      if (now - HG.waitFrom > 45000) hostTryResolve();
+    } else if (HG.phase === 'roundEnd' && now > HG.nextAt){
+      hostNextRound();
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   联机：我方视图与动画
+   ============================================================ */
+function applyGS(p){
+  if (p.to && p.to !== NET.cid) return;
+  if (MPanimating){ mpQueue = p; return; }
+  const roundChanged = V && p.round !== V.round;
+  NET.myIdx = p.i;
+  V = {
+    i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
+    rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
+    seats: p.seats,
+    hand: p.you.map(function(v){ return cardOf(v); })
+  };
+  if (MODE !== 'mp'){
+    MODE = 'mp';
+    $('hdr-room').style.display = '';
+    $('hdr-room').textContent = NET.room;
+    show('game');
+  }
+  if (roundChanged){ hideMask(); MPsel = null; }
+  if (p.anim) playMPAnim(p);
+  else { renderMP(); }
+}
+
+function renderMP(){
+  if (!V) return;
+  $('hdr-round').textContent = V.round;
+  $('hdr-turn').textContent = Math.min(V.turn, 10);
+
+  let h = '';
+  V.seats.forEach(function(s, i){
+    const got = s.got || 0;
+    h += '<div class="chip' + (i === V.i ? ' me' : '') + '" data-seat="' + i + '">' +
+           '<span class="dot"></span><span>' + esc(s.name) + '</span><b>' + s.total + '</b>' +
+           '<span class="rb ' + rbCls(got) + '">+' + got + '</span>' +
+           '<span class="cnt">' + s.hand + '张</span>' + (s.connected ? '' : '<span class="cnt">离线</span>') +
+         '</div>';
+  });
+  const sbox = $('scores');
+  sbox.innerHTML = h;
+  sbox.querySelectorAll('.chip').forEach(function(el){
+    el.addEventListener('click', function(){ openTakenV(Number(el.dataset.seat)); });
+  });
+
+  renderBoardV(V.rows);
+  renderStripMP();
+  renderHandMP();
+  renderBarMP();
+  layoutSizes();
+}
+
+function renderBoardV(rowsV, freshV){
+  let html = '';
+  for (let i = 0; i < 4; i++){
+    const row = rowsV[i] || [];
+    let inner = '';
+    row.forEach(function(c){ inner += cardHTML(c, '', freshV !== undefined && c.v === freshV); });
+    for (let k = row.length; k < 5; k++) inner += '<div class="slot"></div>';
+    html += '<div class="row' + (row.length >= 5 ? ' full' : '') + '" id="row-' + i + '">' + inner + '</div>';
+  }
+  $('board').innerHTML = html;
+}
+
+function renderStripMP(){
+  const box = $('strip');
+  if (!V || V.phase !== 'collect'){ box.innerHTML = ''; return; }
+  let html = '';
+  V.seats.forEach(function(s, i){
+    html += '<div class="slotbox" data-strip="' + i + '">' +
+              '<div class="who">' + esc(s.name) + '</div>' +
+              '<div class="card ' + (s.pending ? 'back' : 'wait') + '">' + (s.pending ? '' : '…') + '</div>' +
+            '</div>';
+  });
+  box.innerHTML = html;
+}
+
+function renderHandMP(){
+  const hand = V ? V.hand : [];
+  let html = '';
+  hand.forEach(function(c){ html += cardHTML(c, MPsel && MPsel.v === c.v ? 'sel' : ''); });
+  const box = $('hand');
+  box.innerHTML = html;
+  box.querySelectorAll('.card').forEach(function(el){
+    el.addEventListener('click', function(){
+      if (!V || V.phase !== 'collect' || MPanimating) return;
+      if (V.seats[V.i].pending) return;
+      const v = Number(el.dataset.v);
+      MPsel = (MPsel && MPsel.v === v) ? null : (V.hand.find(function(c){ return c.v === v; }) || null);
+      renderHandMP();
+      renderBarMP();
+    });
+  });
+}
+
+function renderBarMP(){
+  const btn = $('btn-play');
+  const hint = $('hint');
+  if (!V){ btn.disabled = true; hint.textContent = '等待开局…'; return; }
+  if (MPanimating){ btn.disabled = true; hint.textContent = '结算中…'; return; }
+  const me = V.seats[V.i];
+  if (me && me.pending){
+    const done = V.seats.filter(function(s){ return s.pending; }).length;
+    btn.disabled = true;
+    hint.textContent = '已出牌，等待其他人 ' + done + '/' + V.seats.length;
+    return;
+  }
+  if (V.phase !== 'collect'){ btn.disabled = true; hint.textContent = '本轮结算中…'; return; }
+  btn.disabled = !MPsel;
+  hint.textContent = MPsel ? ('已选 ' + MPsel.v + '（' + MPsel.b + ' 个牛头），确认出牌') : '选一张手牌，同时出牌';
+}
+
+function mpSubmit(){
+  if (!V || !MPsel || MPanimating || V.phase !== 'collect') return;
+  if (V.seats[V.i].pending) return;
+  const v = MPsel.v;
+  if (NET.host) hostAc(NET.cid, v);
+  else netSend({ t: 'ac', cid: NET.cid, v: v });
+  V.seats[V.i].pending = true;
+  MPsel = null;
+  renderMP();
+}
+
+function nameOf(i){
+  if (V && V.seats[i]) return V.seats[i].name;
+  if (HG && HG.seats[i]) return HG.seats[i].name;
+  return '玩家';
+}
+
+async function playMPAnim(p){
+  MPanimating = true;
+  MPsel = null;
+  const names = V ? V.seats.map(function(s){ return s.name; }) : [];
+
+  // 1) 亮牌
+  let html = '';
+  p.anim.plays.forEach(function(pl){
+    html += '<div class="slotbox" data-strip="' + pl.i + '">' +
+              '<div class="who">' + esc(names[pl.i] || '') + '</div>' + cardHTML(cardOf(pl.v)) +
+            '</div>';
+  });
+  $('strip').innerHTML = html;
+  $('hint').textContent = '亮牌';
+  $('btn-play').disabled = true;
+  const mine = p.anim.plays.find(function(x){ return x.i === p.i; });
+  if (mine && V) V.hand = V.hand.filter(function(c){ return c.v !== mine.v; });
+  renderHandMP();
+  await sleep(680);
+
+  // 2) 逐张落桌
+  for (const st of p.anim.steps){
+    document.querySelectorAll('.strip .slotbox').forEach(function(el){ el.classList.remove('live'); });
+    const box = document.querySelector('[data-strip="' + st.i + '"]');
+    if (box) box.classList.add('live');
+    renderBoardV(st.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }), st.v);
+    const rowEl = $('row-' + st.row);
+    if (rowEl) rowEl.classList.add('target');
+    await sleep(250);
+    if (rowEl) rowEl.classList.remove('target');
+    const fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
+    if (fresh) fresh.classList.add('pop');
+    if (st.took && st.took.length){
+      let b = 0;
+      st.took.forEach(function(v){ b += BULL(v); });
+      toast((names[st.i] || '玩家') + ' 收走 ' + b + ' 个牛头');
+      if (box) box.classList.add('done');
+      await sleep(360);
+    } else {
+      await sleep(110);
+    }
+  }
+
+  // 3) 终态
+  MPanimating = false;
+  applyGSPlain(p);
+  if (p.anim.roundEnd) showMPRoundEnd(p.anim.roundEnd);
+  if (mpQueue){ const q = mpQueue; mpQueue = null; applyGS(q); }
+}
+
+function applyGSPlain(p){
+  NET.myIdx = p.i;
+  V = {
+    i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
+    rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
+    seats: p.seats,
+    hand: p.you.map(function(v){ return cardOf(v); })
+  };
+  renderMP();
+}
+
+function showMPRoundEnd(re){
+  const sorted = re.ranking.slice().sort(function(a, b){ return a.total - b.total; });
+  let rows = '';
+  sorted.forEach(function(r){
+    rows += '<li class="' + (r.i === V.i ? 'me' : '') + '">' +
+              '<span class="nm">' + esc(r.name) + '</span>' +
+              '<span class="v">本轮 <b>' + r.got + '</b> · 累计 ' + r.total + '</span></li>';
+  });
+  if (re.over){
+    const win = sorted[0];
+    showMask('<h2>' + (win.i === V.i ? '你赢了' : '这局结束了') + '</h2>' +
+      '<p class="desc">' + esc(win.name) + ' 牛头最少，共 ' + win.total + ' 分。</p>' +
+      '<ul class="rank">' + rows + '</ul>' +
+      (NET.host ? '<button class="btn primary" id="btn-mp-again">再来一局</button>'
+                : '<p class="desc" style="margin:12px 0 0">等待房主开新一局…</p>') +
+      '<button class="btn plain" id="btn-mp-leave">离开房间</button>');
+    const a = $('btn-mp-again');
+    if (a) a.addEventListener('click', function(){ hideMask(); hostStart(); });
+  } else {
+    showMask('<h2>第 ' + V.round + ' 轮结束</h2>' +
+      '<p class="desc">5 秒后自动发下一轮。</p>' +
+      '<ul class="rank">' + rows + '</ul>');
+  }
+  const l = $('btn-mp-leave');
+  if (l) l.addEventListener('click', function(){ hideMask(); leaveRoom(); });
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+$('btn-play').addEventListener('click', function(){
+  if (MODE === 'mp') mpSubmit();
+  else playerPick();
+});
+$('btn-speed').addEventListener('click', function(){
+  let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
+  i = (i + 1) % SPEED_STEPS.length;
+  SPEED.ms = SPEED_STEPS[i].ms;
+  $('btn-speed').textContent = SPEED_STEPS[i].t;
+  savePrefs();
+});
+$('board').addEventListener('click', function(e){
+  if (!chooseMode) return;
+  const row = e.target.closest('.row');
+  if (row) pickRow(Number(row.id.replace('row-', '')));
+});
+window.addEventListener('resize', layoutSizes);
+
+/* 启动 */
+ensureIdentity();
+loadPrefs();
+$('btn-speed').textContent = (SPEED_STEPS.find(function(x){ return x.ms === SPEED.ms; }) || SPEED_STEPS[0]).t;
+syncSetupUI();
+refreshSettings();
+
+const HASH_SCREENS = ['home', 'mode', 'setup', 'online', 'settings'];
+function fromHash(){
+  const h = (location.hash || '').replace('#', '');
+  return HASH_SCREENS.indexOf(h) >= 0 ? h : 'home';
+}
+window.addEventListener('hashchange', function(){ show(fromHash()); });
+renderHomeFan();
+show(fromHash());
+</script>
+</body>
+</html>
