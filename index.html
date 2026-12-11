@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.11-->
+<!--NTW_APP:0.12-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -604,7 +604,7 @@
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.11 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.12 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -2006,6 +2006,20 @@ function show(id){
 document.querySelectorAll('[data-back]').forEach(function(b){
   b.addEventListener('click', function(){ show(b.dataset.back); });
 });
+
+/* 安卓物理返回键：交给网页逐级退，只有回到主页才允许退出 App */
+window.ntwBack = function(){
+  try {
+    const mask = $('mask');
+    if (mask && mask.classList.contains('on')){ hideMask(); return true; }
+    const cur = (document.querySelector('.screen.on') || {}).id || '';
+    if (cur === 's-game'){ $('btn-home').click(); return true; }
+    if (cur === 's-lobby'){ $('btn-leave-room').click(); return true; }
+    if (cur === 's-setup' || cur === 's-online'){ show('mode'); return true; }
+    if (cur === 's-settings' || cur === 's-mode'){ show('home'); return true; }
+    return false;
+  } catch (e){ return false; }
+};
 
 $('go-mode').addEventListener('click', function(){ show('mode'); });
 $('go-settings').addEventListener('click', function(){ refreshSettings(); show('settings'); });
