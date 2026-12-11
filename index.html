@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.7-->
+<!--NTW_APP:0.8-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -272,6 +272,8 @@
     padding:8px 0 4px;
   }
   .hand .card{cursor:pointer;transition:transform .16s,box-shadow .16s;}
+  .hand .card:active{transform:translateY(-3px) scale(.94);box-shadow:0 0 0 2px rgba(255,210,74,.55);}
+  .btn:active,.home-btn:active,.mode-card:active,.list-item:active,.chip:active{filter:brightness(1.18);}
   .hand .card.sel{
     transform:translateY(-10px);
     box-shadow:0 0 0 2.5px var(--gold),0 10px 20px rgba(0,0,0,.5);
@@ -578,13 +580,15 @@
     </div>
     <div class="list">
       <button class="list-item" id="set-speed"><span>动画速度</span><span class="v" id="v-speed">1×</span></button>
+      <button class="list-item" id="set-snd"><span>音效</span><span class="v" id="v-snd">开</span></button>
+      <button class="list-item" id="set-vib"><span>震动反馈</span><span class="v" id="v-vib">开</span></button>
       <button class="list-item" id="set-level"><span>默认难度</span><span class="v" id="v-level">普通</span></button>
       <button class="list-item" id="set-rules"><span>规则说明</span><span class="v">›</span></button>
       <button class="list-item" id="set-share"><span>分享游戏</span><span class="v">›</span></button>
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.7 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.8 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -1848,6 +1852,112 @@ let cfg = { players: 4, level: 'normal' };
 const $ = function(id){ return document.getElementById(id); };
 const sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms / SPEED.ms); }); };
 
+/* ============================================================
+   反馈层：音效（WebAudio 合成，无外部文件）+ 震动（App 桥 / navigator.vibrate）
+   ============================================================ */
+const FX = {
+  snd: true, vib: true, ac: null, master: null,
+  init(){
+    try{
+      const raw = localStorage.getItem('niumou.fx');
+      if (raw){
+        const o = JSON.parse(raw);
+        if (o.snd !== undefined) this.snd = !!o.snd;
+        if (o.vib !== undefined) this.vib = !!o.vib;
+      }
+    }catch(e){}
+  },
+  save(){ try{ localStorage.setItem('niumou.fx', JSON.stringify({ snd: this.snd, vib: this.vib })); }catch(e){} },
+  ensure(){
+    if (this.ac){
+      if (this.ac.state === 'suspended'){ try{ this.ac.resume(); }catch(e){} }
+      return this.ac;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try{
+      this.ac = new AC();
+      this.master = this.ac.createGain();
+      this.master.gain.value = 0.55;
+      this.master.connect(this.ac.destination);
+      if (this.ac.state === 'suspended') this.ac.resume();
+    }catch(e){ this.ac = null; }
+    return this.ac;
+  },
+  tone(freq, dur, opt){
+    if (!this.snd) return;
+    const ac = this.ensure(); if (!ac) return;
+    opt = opt || {};
+    const t0 = ac.currentTime + (opt.delay || 0);
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = opt.type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (opt.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t0 + dur);
+    const peak = opt.gain === undefined ? 0.2 : opt.gain;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(this.master);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  },
+  noise(dur, opt){
+    if (!this.snd) return;
+    const ac = this.ensure(); if (!ac) return;
+    opt = opt || {};
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){
+      const k = 1 - i / len;
+      d[i] = (Math.random() * 2 - 1) * k * k;
+    }
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.value = opt.freq || 1800; bp.Q.value = opt.q || 0.9;
+    const g = ac.createGain(); g.gain.value = opt.gain === undefined ? 0.16 : opt.gain;
+    src.connect(bp); bp.connect(g); g.connect(this.master);
+    src.start(ac.currentTime + (opt.delay || 0));
+  },
+  tap(){ this.tone(760, 0.05, { type:'triangle', gain:0.13, to:540 }); this.buzz(9); },
+  select(){ this.tone(960, 0.06, { type:'triangle', gain:0.16, to:1240 }); this.buzz(12); },
+  unselect(){ this.tone(620, 0.05, { type:'triangle', gain:0.11, to:440 }); this.buzz(8); },
+  play(){ this.tone(400, 0.1, { type:'sawtooth', gain:0.11, to:820 }); this.buzz(16); },
+  drop(){ this.noise(0.08, { freq:2300, gain:0.12 }); },
+  take(){ this.tone(300, 0.18, { type:'square', gain:0.09, to:170 }); this.noise(0.12, { freq:900, gain:0.09, delay:0.02 }); this.buzz([10, 40, 26]); },
+  round(){ [660, 880, 1100].forEach((f, i) => this.tone(f, 0.16, { type:'sine', gain:0.12, delay: i * 0.09 })); this.buzz(35); },
+  win(){ [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.26, { type:'sine', gain:0.14, delay: i * 0.1 })); this.buzz([24, 60, 24, 60, 90]); },
+  lose(){ [392, 330, 262].forEach((f, i) => this.tone(f, 0.3, { type:'sine', gain:0.12, delay: i * 0.12 })); this.buzz(60); },
+  buzz(pattern){
+    if (!this.vib) return;
+    const spec = Array.isArray(pattern) ? pattern.join(',') : String(pattern);
+    try{
+      if (window.NtwApp && NtwApp.vibrate){ NtwApp.vibrate(spec); return; }
+    }catch(e){}
+    try{
+      if (navigator.vibrate) navigator.vibrate(Array.isArray(pattern) ? pattern : Number(pattern));
+    }catch(e){}
+  }
+};
+FX.init();
+
+/* 全局轻反馈：任何按钮/选项按下都给一声 + 一记短震（手牌由选牌逻辑自己发声） */
+(function(){
+  const QSEL = 'button, .btn, .opt, .home-btn, .mode-card, .list-item, .share-item, .chip, .slotbox';
+  const fire = function(e){
+    FX.ensure();
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const el = t.closest(QSEL);
+    if (!el) return;
+    if (el.disabled) return;
+    if (el.closest('.card')) return;
+    FX.tap();
+  };
+  if ('onpointerdown' in window) document.addEventListener('pointerdown', fire, true);
+  else document.addEventListener('touchstart', fire, true);
+})();
+
 function loadPrefs(){
   try{
     const raw = localStorage.getItem('niumou.prefs');
@@ -1935,7 +2045,21 @@ function refreshSettings(){
   const s = SPEED_STEPS.find(function(x){ return x.ms === SPEED.ms; }) || SPEED_STEPS[0];
   $('v-speed').textContent = s.t;
   $('v-level').textContent = LEVEL_NAME[cfg.level];
+  $('v-snd').textContent = FX.snd ? '开' : '关';
+  $('v-vib').textContent = FX.vib ? '开' : '关';
 }
+$('set-snd').addEventListener('click', function(){
+  FX.snd = !FX.snd;
+  FX.save();
+  refreshSettings();
+  if (FX.snd) FX.select();
+});
+$('set-vib').addEventListener('click', function(){
+  FX.vib = !FX.vib;
+  FX.save();
+  refreshSettings();
+  if (FX.vib) FX.buzz(20);
+});
 $('set-speed').addEventListener('click', function(){
   let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
   i = (i + 1) % SPEED_STEPS.length;
@@ -2200,6 +2324,7 @@ async function doRound(myCard){
     if (newEl && fromEl){
       await fly(fromEl, newEl, pl.card);
       newEl.classList.add('pop');
+      FX.drop();
     }
     done[pl.i] = 1;
     renderStrip(plays, done);
@@ -2209,6 +2334,7 @@ async function doRound(myCard){
 
     if (res.took){
       toast(seat.name + ' 收走 ' + bullsOf(res.took) + ' 个牛头');
+      FX.take();
       await sleep(420);
     }
   }
@@ -2240,6 +2366,7 @@ function endRound(){
     S.over = true;
     showGameEnd(lines);
   } else {
+    FX.round();
     showRoundEnd(lines);
   }
 }
@@ -2272,6 +2399,7 @@ function askRow(card){
 }
 function pickRow(i){
   if (!chooseMode) return;
+  FX.select();
   chooseMode = false;
   for (let k = 0; k < 4; k++) $('row-' + k).classList.remove('choosable');
   const r = chooseResolve;
@@ -2401,8 +2529,8 @@ function renderHand(){
     el.addEventListener('click', function(){
       if (busy || S.over) return;
       const v = Number(el.dataset.v);
-      if (sel && sel.v === v) sel = null;
-      else sel = S.seats[0].hand.find(function(c){ return c.v === v; }) || null;
+      if (sel && sel.v === v){ sel = null; FX.unselect(); }
+      else { sel = S.seats[0].hand.find(function(c){ return c.v === v; }) || null; FX.select(); }
       renderHand();
       renderBar();
     });
@@ -2507,6 +2635,7 @@ function showGameEnd(lines){
               '<span class="v">共 <b>' + l.total + '</b></span></li>';
   });
   const win = sorted[0].human;
+  if (win) FX.win(); else FX.lose();
   showMask(
     '<h2>' + (win ? '你赢了' : '这局输了') + '</h2>' +
     '<p class="desc">' + (win ? '牛头最少，收得最干净。' : '分越低越好，这局牛头收多了。') + '</p>' +
@@ -3169,6 +3298,7 @@ function renderHandMP(){
       if (V.seats[V.i].pending) return;
       const v = Number(el.dataset.v);
       MPsel = (MPsel && MPsel.v === v) ? null : (V.hand.find(function(c){ return c.v === v; }) || null);
+      if (MPsel) FX.select(); else FX.unselect();
       renderHandMP();
       renderBarMP();
     });
@@ -3280,6 +3410,7 @@ function showMPRoundEnd(re){
   });
   if (re.over){
     const win = sorted[0];
+    if (win.i === V.i) FX.win(); else FX.lose();
     showMask('<h2>' + (win.i === V.i ? '你赢了' : '这局结束了') + '</h2>' +
       '<p class="desc">' + esc(win.name) + ' 牛头最少，共 ' + win.total + ' 分。</p>' +
       '<ul class="rank">' + rows + '</ul>' +
@@ -3289,6 +3420,7 @@ function showMPRoundEnd(re){
     const a = $('btn-mp-again');
     if (a) a.addEventListener('click', function(){ hideMask(); hostStart(); });
   } else {
+    FX.round();
     showMask('<h2>第 ' + V.round + ' 轮结束</h2>' +
       '<p class="desc">5 秒后自动发下一轮。</p>' +
       '<ul class="rank">' + rows + '</ul>');
@@ -3301,6 +3433,7 @@ function showMPRoundEnd(re){
    事件绑定
    ============================================================ */
 $('btn-play').addEventListener('click', function(){
+  FX.play();
   if (MODE === 'mp') mpSubmit();
   else playerPick();
 });
