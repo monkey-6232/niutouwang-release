@@ -1,7 +1,7 @@
 {
-  "code": 23,
-  "name": "2.3",
+  "code": 24,
+  "name": "2.4",
   "apk": "niutouwang.apk",
-  "note": "牛头王 v2.3 · 网页版正式上线：https://niutouwang.netlify.app 安卓浏览器、iPhone Safari 都能直接打开玩，iPhone 可以「添加到主屏幕」当 App 用。\n大厅的分享链接和房间二维码现在指向这个固定域名，扫码自动带房号进房；装包里也会自动读取该域名，以后换托管不用重装。",
+  "note": "牛头王 v2.4 · 新版桌面图标：换成牛头 logo，深棕底配金色，自适应图标（Android 8+ 自动裁圆/方/水滴）全部适配，小尺寸也认得出来。玩法与界面未改动。",
   "web": "https://niutouwang.netlify.app"
 }
