@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.8-->
+<!--NTW_APP:0.9-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -54,6 +54,7 @@
     padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
   }
   .screen.on{display:flex;}
+  #s-game{padding-left:6px;padding-right:6px;}
 
   /* ===== 通用按钮 ===== */
   .btn{
@@ -195,6 +196,14 @@
   .list-item .v{font-size:13px;color:var(--sub);}
   .list-item:active{background:rgba(255,246,228,.06);}
 
+  /* 对局内设置面板 */
+  .gsheet{
+    border-radius:12px;overflow:hidden;margin:0 0 2px;
+    background:rgba(0,0,0,.25);border:1px solid rgba(255,209,74,.18);
+  }
+  .gsheet .list-item{padding:13px 14px;font-size:14px;}
+  .hdr .btn.quiet{font-size:12px;padding:7px 9px;}
+
   /* ===== 对局 ===== */
   .game{display:none;flex-direction:column;gap:6px;}
   .game.on{display:flex;}
@@ -232,14 +241,14 @@
 
   .board{
     flex:0 0 auto;display:flex;flex-direction:column;gap:7px;
-    padding:7px;border-radius:14px;
+    padding:5px;border-radius:14px;
     background:linear-gradient(180deg, rgba(74,51,35,.9), rgba(44,29,19,.94));
     border:1px solid rgba(255,209,74,.18);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 8px 20px rgba(0,0,0,.34);
   }
   .row{
-    position:relative;display:flex;gap:4px;align-items:center;
-    height:var(--ch);padding:0 4px;border-radius:9px;
+    position:relative;display:flex;gap:5px;align-items:center;
+    height:var(--ch);padding:0 3px;border-radius:9px;
     background:rgba(0,0,0,.2);
     box-shadow:inset 0 0 0 1px rgba(255,209,74,.08);
     transition:background .18s,box-shadow .18s;
@@ -250,7 +259,7 @@
   .row.full{background:rgba(216,52,42,.10);}
   .row .slot{
     flex:0 0 auto;width:var(--cw);height:var(--ch);border-radius:7px;
-    background:rgba(255,246,228,.05);box-shadow:inset 0 0 0 1px rgba(255,209,74,.13);
+    background:transparent;
   }
 
   .strip{
@@ -588,7 +597,7 @@
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.8 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.9 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -625,7 +634,7 @@
       <button class="back" id="btn-home">‹</button>
       <span class="meta">第 <b id="hdr-round">1</b> 轮 · 本回合 <b id="hdr-turn">1</b>/10</span>
       <span class="roomchip" id="hdr-room" style="display:none">----</span>
-      <button class="btn quiet" id="btn-speed">1×</button>
+      <button class="btn quiet" id="btn-ingame-set">设置</button>
     </div>
     <div class="scores" id="scores"></div>
     <div class="board" id="board"></div>
@@ -2064,7 +2073,6 @@ $('set-speed').addEventListener('click', function(){
   let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
   i = (i + 1) % SPEED_STEPS.length;
   SPEED.ms = SPEED_STEPS[i].ms;
-  $('btn-speed').textContent = SPEED_STEPS[i].t;
   savePrefs();
   refreshSettings();
 });
@@ -2075,7 +2083,7 @@ $('set-level').addEventListener('click', function(){
   savePrefs();
   refreshSettings();
 });
-$('set-rules').addEventListener('click', showRules);
+$('set-rules').addEventListener('click', function(){ rulesBack = null; showRules(); });
 $('set-share').addEventListener('click', showShare);
 
 /* ---------- App 内置：更新源与检查更新（只在手机 App 里出现） ---------- */
@@ -2147,7 +2155,49 @@ function showRules(){
     '</div>' +
     '<button class="btn primary" id="btn-close-rules">知道了</button>'
   );
-  $('btn-close-rules').addEventListener('click', hideMask);
+  $('btn-close-rules').addEventListener('click', function(){
+    hideMask();
+    if (rulesBack){ const f = rulesBack; rulesBack = null; f(); }
+  });
+}
+
+/* 对局中的设置面板（右上角「设置」打开） */
+let rulesBack = null;
+function openGameSettings(){
+  const sp = SPEED_STEPS.find(function(x){ return x.ms === SPEED.ms; }) || SPEED_STEPS[0];
+  showMask(
+    '<h2>设置</h2>' +
+    '<p class="desc">随时能改，改完直接接着打。</p>' +
+    '<div class="gsheet">' +
+      '<button class="list-item" id="gs-speed"><span>动画速度</span><span class="v">' + sp.t + '</span></button>' +
+      '<button class="list-item" id="gs-snd"><span>音效</span><span class="v">' + (FX.snd ? '开' : '关') + '</span></button>' +
+      '<button class="list-item" id="gs-vib"><span>震动反馈</span><span class="v">' + (FX.vib ? '开' : '关') + '</span></button>' +
+      '<button class="list-item" id="gs-rules"><span>规则说明</span><span class="v">›</span></button>' +
+    '</div>' +
+    '<button class="btn primary" id="gs-close">继续游戏</button>'
+  );
+  $('gs-speed').addEventListener('click', function(){
+    let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
+    i = (i + 1) % SPEED_STEPS.length;
+    SPEED.ms = SPEED_STEPS[i].ms;
+    savePrefs();
+    openGameSettings();
+  });
+  $('gs-snd').addEventListener('click', function(){
+    FX.snd = !FX.snd; FX.save();
+    if (FX.snd) FX.select();
+    openGameSettings();
+  });
+  $('gs-vib').addEventListener('click', function(){
+    FX.vib = !FX.vib; FX.save();
+    if (FX.vib) FX.buzz(20);
+    openGameSettings();
+  });
+  $('gs-rules').addEventListener('click', function(){
+    rulesBack = openGameSettings;
+    showRules();
+  });
+  $('gs-close').addEventListener('click', hideMask);
 }
 
 /* 分享 */
@@ -2566,7 +2616,7 @@ function renderBar(){
 }
 function layoutSizes(){
   const host = $('s-game');
-  const w = Math.min(host.clientWidth, 480) - 16;
+  const w = Math.min(host.clientWidth, 480) - 12;
   let cw = Math.floor((w - 36) / 5);
   const byHeight = Math.floor((window.innerHeight - 300) / 6 / 1.4);
   cw = Math.min(cw, byHeight, 74);
@@ -3437,13 +3487,7 @@ $('btn-play').addEventListener('click', function(){
   if (MODE === 'mp') mpSubmit();
   else playerPick();
 });
-$('btn-speed').addEventListener('click', function(){
-  let i = SPEED_STEPS.findIndex(function(x){ return x.ms === SPEED.ms; });
-  i = (i + 1) % SPEED_STEPS.length;
-  SPEED.ms = SPEED_STEPS[i].ms;
-  $('btn-speed').textContent = SPEED_STEPS[i].t;
-  savePrefs();
-});
+$('btn-ingame-set').addEventListener('click', openGameSettings);
 $('board').addEventListener('click', function(e){
   if (!chooseMode) return;
   const row = e.target.closest('.row');
@@ -3454,7 +3498,6 @@ window.addEventListener('resize', layoutSizes);
 /* 启动 */
 ensureIdentity();
 loadPrefs();
-$('btn-speed').textContent = (SPEED_STEPS.find(function(x){ return x.ms === SPEED.ms; }) || SPEED_STEPS[0]).t;
 syncSetupUI();
 refreshSettings();
 
