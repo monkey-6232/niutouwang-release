@@ -360,6 +360,37 @@
   .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 2px 0;}
   .bar .hint{flex:1;font-size:12px;color:var(--cream);opacity:.78;line-height:1.4;}
   .bar .btn{padding:11px 22px;font-size:15px;}
+  /* 出牌二次确认：选中后按钮变成大号「出这张」 */
+  .bar .btn.confirm{
+    padding:13px 24px;font-size:17px;font-weight:900;letter-spacing:.5px;
+    background:linear-gradient(180deg,#FFD84E,#EFA02B);color:#2A1C14;border-color:#FFE79B;
+    transform:translateY(-2px);
+    animation:cfmPulse .85s ease-in-out infinite alternate;
+  }
+  @keyframes cfmPulse{
+    from{box-shadow:0 8px 8px rgba(0,0,0,.32),0 0 0 3px rgba(255,216,78,.18);}
+    to{box-shadow:0 8px 8px rgba(0,0,0,.32),0 0 0 10px rgba(255,216,78,.02);}
+  }
+  /* 吃行：整行飞向吃牌者头像 + 头像抖动 */
+  .fly-layer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9000;}
+  .fly-card{position:fixed;transition:transform .46s cubic-bezier(.4,0,.7,.35),opacity .46s ease-in;}
+  .chip.shake{animation:chipShake .5s ease-in-out;}
+  @keyframes chipShake{
+    0%{transform:translateX(0) scale(1);}
+    18%{transform:translateX(-5px) scale(1.12);}
+    38%{transform:translateX(5px) scale(1.12);}
+    58%{transform:translateX(-3px) scale(1.06);}
+    78%{transform:translateX(3px) scale(1.06);}
+    100%{transform:translateX(0) scale(1);}
+  }
+  /* 掉线提示条 */
+  .mp-offline{flex:0 0 auto;font-size:11px;line-height:1.5;color:#FFD84E;
+    background:rgba(216,52,42,.16);border:1px solid rgba(255,216,78,.32);
+    border-radius:9px;padding:5px 9px;margin:0 2px 4px;}
+  /* 出牌后手牌收拢 */
+  .hand.closing .card{animation:handIn .22s ease-out both;}
+  @keyframes handIn{from{transform:translateX(-10px) scale(.94);opacity:.45;}to{transform:none;opacity:1;}}
+  .tag.off{background:rgba(216,52,42,.22);color:#FF9A8A;border-color:rgba(255,154,138,.4);}
 
   /* ===== 弹层输入框 ===== */
   .inp{
@@ -678,6 +709,7 @@
       <button class="btn quiet" id="btn-ingame-set">设置</button>
     </div>
     <div class="scores" id="scores"></div>
+    <div class="mp-offline" id="mp-offline" style="display:none"></div>
     <div class="board" id="board"></div>
     <div class="strip" id="strip"></div>
     <div class="hand" id="hand"></div>
@@ -2955,7 +2987,7 @@ let V = null;               // 我方视图
 let MPsel = null;
 let MPanimating = false;
 let mpQueue = null;
-let hbTimer = null, hostTimer = null, joinTimer = null;
+let hbTimer = null, hostTimer = null, joinTimer = null, lobbyTimer = null;
 
 function randCode(n){
   let s = '';
@@ -3157,6 +3189,7 @@ function stopNetTimers(){
   if (hbTimer){ clearInterval(hbTimer); hbTimer = null; }
   if (hostTimer){ clearInterval(hostTimer); hostTimer = null; }
   if (joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
+  if (lobbyTimer){ clearInterval(lobbyTimer); lobbyTimer = null; }
 }
 
 function leaveRoom(silent){
@@ -3235,14 +3268,15 @@ function hostOnHi(m){
   if (!m.cid) return;
   if (!HG){
     const ex = NET.players.find(function(p){ return p.cid === m.cid; });
-    if (ex){ if (m.name) ex.name = m.name; }
+    if (ex){ if (m.name) ex.name = m.name; ex.off = 0; }
     else if (NET.players.length < MAX_SEATS) NET.players.push({ cid: m.cid, name: m.name || '玩家' });
     broadcastLobby();
   } else {
     const s = HG.seats.find(function(x){ return x.cid === m.cid; });
     if (s){
       const wasOff = !s.connected;
-      s.connected = true; s.lastSeen = Date.now(); if (m.name) s.name = m.name;
+      s.connected = true; s.lastSeen = Date.now(); s.dropSince = 0; s.bot = false;
+      if (m.name) s.name = m.name;
       // 断线回来：先把牌桌推回去，再补一份完整状态
       if (wasOff) netSendToPeer(NET.peerMap[m.cid] || '', { t: 'go', seats: HG.seats.map(function(x){ return { cid: x.cid, name: x.name }; }) });
       hostPush(null);
@@ -3252,15 +3286,20 @@ function hostOnHi(m){
 }
 function hostOnBye(cid){
   if (!HG){
-    NET.players = NET.players.filter(function(p){ return p.cid !== cid; });
+    /* 房间页：不立刻踢人，留 60 秒等重连 */
+    const p = NET.players.find(function(x){ return x.cid === cid; });
+    if (p) p.off = Date.now();
     broadcastLobby();
   } else {
     const s = HG.seats.find(function(x){ return x.cid === cid; });
-    if (s){ s.connected = false; hostPush(null); }
+    if (s){ s.connected = false; if (!s.dropSince) s.dropSince = Date.now(); hostPush(null); }
   }
 }
 function broadcastLobby(){
-  netSend({ t: 'lb', players: NET.players, mode: NET.mode });
+  const now = Date.now();
+  netSend({ t: 'lb', mode: NET.mode, players: NET.players.map(function(p){
+    return { cid: p.cid, name: p.name, off: p.off ? Math.max(0, 60 - Math.floor((now - p.off) / 1000)) : 0 };
+  }) });
   if ($('s-lobby').classList.contains('on')) renderPlayers();
 }
 
@@ -3274,14 +3313,17 @@ function enterLobby(){
   renderRoomQR('qr-box', 128);
   show('lobby');
   startNetTimers();
+  startLobbyTick();
 }
 function renderPlayers(){
   let html = '';
   NET.players.forEach(function(p, i){
-    html += '<div class="prow' + (p.cid === NET.cid ? ' me' : '') + '">' +
+    const offSec = (p.off && p.off > 1000) ? Math.max(0, 60 - Math.floor((Date.now() - p.off) / 1000)) : (p.off || 0);
+    html += '<div class="prow' + (p.cid === NET.cid ? ' me' : '') + (offSec ? ' isoff' : '') + '">' +
               '<i class="pdot"></i><span class="pname">' + esc(p.name) + '</span>' +
               (i === 0 ? '<span class="tag">房主</span>' : '') +
               (p.cid === NET.cid ? '<span class="tag you">你</span>' : '') +
+              (offSec ? '<span class="tag off">掉线 ' + offSec + 's</span>' : '') +
             '</div>';
   });
   if (!NET.players.length) html = '<div class="prow"><span class="pname" style="color:#9aa4b1">还没有人</span></div>';
@@ -3290,8 +3332,9 @@ function renderPlayers(){
 
   const btn = $('btn-lobby-action');
   if (NET.host){
-    btn.disabled = NET.players.length < 2;
-    btn.textContent = NET.players.length < 2 ? '等待玩家加入' : '开始对局（' + NET.players.length + ' 人）';
+    const onCnt = NET.players.filter(function(p){ return !p.off; }).length;
+    btn.disabled = onCnt < 2;
+    btn.textContent = onCnt < 2 ? '等待玩家加入' : '开始对局（' + onCnt + ' 人）';
     $('lobby-tip').textContent = NET.players.length < 2 ? '把房号发给朋友，至少 2 人才能开局（最多 10 人）'
       : (NET.players.length >= MAX_SEATS ? '已满 10 人，可以开始了' : '人齐了就可以开始，最多 10 人');
   } else {
@@ -3300,6 +3343,24 @@ function renderPlayers(){
     $('lobby-tip').textContent = '房主开始后会自动进入牌桌';
   }
   renderLobbyMode();
+}
+
+/* 大厅掉线倒计时：60 秒没回来就从名单移除 */
+function startLobbyTick(){
+  if (lobbyTimer) clearInterval(lobbyTimer);
+  lobbyTimer = setInterval(function(){
+    if (MODE !== 'mp' || HG || !NET.host || !NET.players.length) return;
+    const now = Date.now();
+    let hasOff = false, changed = false;
+    NET.players.forEach(function(p){ if (p.off){ hasOff = true; } });
+    if (!hasOff) return;
+    NET.players = NET.players.filter(function(p){
+      if (p.off && now - p.off > 60000){ changed = true; return false; }
+      return true;
+    });
+    if (changed) broadcastLobby();
+    else if ($('s-lobby').classList.contains('on')) { renderPlayers(); broadcastLobby(); }
+  }, 1000);
 }
 
 /* 大厅里的玩法切换：只有房主能点，客人只看 */
@@ -3401,12 +3462,13 @@ $('btn-lobby-action').addEventListener('click', function(){
    ============================================================ */
 function hostStart(){
   if (!NET.players.length) return;
-  const ps = NET.players.slice(0, MAX_SEATS);
+  const ps = NET.players.filter(function(p){ return !p.off; }).slice(0, MAX_SEATS);
+  if (!ps.length) return;
   const deck = shuffle(makeDeck());
   HG = {
     mode: NET.mode === 'surv' ? 'surv' : 'classic',
     seats: ps.map(function(p){
-      return { cid: p.cid, name: p.name, hand: [], taken: [], roundTaken: [], total: 0, hp: START_HP, out: false, pending: null, connected: true, lastSeen: Date.now() };
+      return { cid: p.cid, name: p.name, hand: [], taken: [], roundTaken: [], total: 0, hp: START_HP, out: false, pending: null, connected: true, lastSeen: Date.now(), dropSince: 0, bot: false };
     }),
     rows: [], round: 1, turn: 1, over: false, phase: 'collect', waitFrom: Date.now(), nextAt: 0
   };
@@ -3427,6 +3489,8 @@ function hostPacket(idx, anim){
       return {
         name: x.name, total: x.total, hp: x.hp, out: !!x.out,
         hand: x.hand.length, connected: x.connected, pending: !!x.pending,
+        drop: x.dropSince ? Math.min(60, Math.floor((Date.now() - x.dropSince) / 1000)) : 0,
+        bot: !!x.bot,
         got: bullsOf(x.roundTaken || []),
         taken: (x.roundTaken || []).map(function(c){ return c.v; })
       };
@@ -3576,7 +3640,11 @@ function startHostTimer(){
       if (s.cid === NET.cid) { s.connected = true; s.lastSeen = now; return; }
       if (now - s.lastSeen > 12000){
         s.connected = false;
+        if (!s.dropSince) s.dropSince = now;
+        if (now - s.dropSince > 60000) s.bot = true;   // 60 秒没回来 → 托管代打
         if (HG.phase === 'collect' && s.hand.length && !s.pending) needCheck = true;
+      } else {
+        s.dropSince = 0; s.bot = false;
       }
     });
     if (needCheck) hostTryResolve();
@@ -3642,6 +3710,7 @@ function renderMP(){
   renderStripMP();
   renderHandMP();
   renderBarMP();
+  renderOffline();
   layoutSizes();
 }
 
@@ -3693,6 +3762,7 @@ function renderHandMP(){
 function renderBarMP(){
   const btn = $('btn-play');
   const hint = $('hint');
+  if (btn && !MPsel){ btn.classList.remove('confirm'); btn.textContent = '出牌'; }
   if (!V){ btn.disabled = true; hint.textContent = '等待开局…'; return; }
   if (MPanimating){ btn.disabled = true; hint.textContent = '按数字从小到大落桌…'; return; }
   const me = V.seats[V.i];
@@ -3709,9 +3779,12 @@ function renderBarMP(){
   }
   if (V.phase !== 'collect'){ btn.disabled = true; hint.textContent = '本轮结算中…'; return; }
   btn.disabled = !MPsel;
+  btn.classList.toggle('confirm', !!MPsel);
   if (MPsel){
-    hint.textContent = '已选 ' + MPsel.v + '（' + MPsel.b + ' 个牛头），确认出牌';
+    btn.textContent = '出这张 \u00b7 ' + MPsel.v;
+    hint.textContent = '已选 ' + MPsel.v + '\uff08' + MPsel.b + ' 个牛头\uff09\uff0c\u70b9\u53f3\u4e0b\u89d2\u786e\u8ba4';
   } else {
+    btn.textContent = '出牌';
     const left = V.dl ? Math.max(0, Math.ceil((V.dl - Date.now()) / 1000)) : 0;
     hint.textContent = V.dl ? ('选一张手牌 · 还剩 ' + left + ' 秒自动出牌') : '选一张手牌，同时出牌';
   }
@@ -3737,6 +3810,66 @@ function mpSubmit(){
   V.seats[V.i].pending = true;
   MPsel = null;
   renderMP();
+  const hb = $('hand');
+  if (hb){
+    hb.classList.remove('closing');
+    void hb.offsetWidth;
+    hb.classList.add('closing');
+    setTimeout(function(){ hb.classList.remove('closing'); }, 320);
+  }
+}
+
+/* 整行牌飞向吃牌者头像，并让对方头像抖一下 */
+function flyCards(els, seatIdx){
+  const chip = document.querySelector('.chip[data-seat="' + seatIdx + '"]');
+  if (!els || !els.length || !chip) return 0;
+  const to = chip.getBoundingClientRect();
+  const tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+  const layer = document.createElement('div');
+  layer.className = 'fly-layer';
+  document.body.appendChild(layer);
+  els.forEach(function(src, k){
+    const r = src.getBoundingClientRect();
+    if (!r.width) return;
+    const el = document.createElement('div');
+    el.className = 'fly-card';
+    el.style.left = r.left + 'px';
+    el.style.top = r.top + 'px';
+    el.style.width = r.width + 'px';
+    el.style.height = r.height + 'px';
+    el.innerHTML = src.outerHTML;
+    const inner = el.firstChild;
+    if (inner && inner.style){
+      inner.style.setProperty('--cw', r.width + 'px');
+      inner.style.setProperty('--ch', r.height + 'px');
+    }
+    layer.appendChild(el);
+    const dx = tx - (r.left + r.width / 2);
+    const dy = ty - (r.top + r.height / 2);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.1) rotate(' + (k * 7 - 14) + 'deg)';
+        el.style.opacity = '0';
+      });
+    });
+  });
+  setTimeout(function(){ if (layer.parentNode) layer.parentNode.removeChild(layer); }, 700);
+  chip.classList.add('shake');
+  setTimeout(function(){ chip.classList.remove('shake'); }, 520);
+  return 430;
+}
+
+function renderOffline(){
+  const el = $('mp-offline');
+  if (!el) return;
+  if (!V || !V.seats){ el.style.display = 'none'; return; }
+  const off = V.seats.filter(function(s){ return s.connected === false; });
+  if (!off.length){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = off.map(function(s){
+    const sec = s.bot ? 60 : (s.drop || 0);
+    return esc(s.name) + ' 掉线 ' + sec + ' 秒' + (s.bot ? ' · 已托管代打' : ' · 60 秒内可回');
+  }).join(' | ');
 }
 
 function nameOf(i){
@@ -3771,6 +3904,8 @@ async function playMPAnim(p){
     document.querySelectorAll('.strip .slotbox').forEach(function(el){ el.classList.remove('live'); });
     const box = document.querySelector('[data-strip="' + st.i + '"]');
     if (box) box.classList.add('live');
+    const preRow = (st.took && st.took.length) ? $('row-' + st.row) : null;
+    const preCards = preRow ? Array.prototype.slice.call(preRow.querySelectorAll('.card')) : null;
     renderBoardV(st.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }), st.v);
     const rowEl = $('row-' + st.row);
     if (rowEl) rowEl.classList.add('target');
@@ -3794,7 +3929,8 @@ async function playMPAnim(p){
         }
       }
       if (box) box.classList.add('done');
-      await sleep(360);
+      if (preCards && preCards.length) await sleep(flyCards(preCards, st.i));
+      else await sleep(300);
     } else {
       await sleep(110);
     }
