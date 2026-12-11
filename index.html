@@ -435,7 +435,7 @@
     font-variant-numeric:tabular-nums;
   }
   .lobby-actions{display:flex;gap:8px;}
-  .lobby-actions .btn{flex:1;padding:10px;font-size:13px;}
+  .lobby-actions .btn{flex:1;padding:12px;font-size:14px;}
   .plist{display:flex;flex-direction:column;gap:9px;}
   .prow{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--cream);}
   .prow .pdot{width:7px;height:7px;border-radius:50%;background:rgba(255,209,74,.3);}
@@ -635,8 +635,7 @@
       <div class="code-big" id="lobby-code">····</div>
       <div class="qr-box" id="qr-box"></div>
       <div class="lobby-actions">
-        <button class="btn" id="btn-copy-code">复制房号</button>
-        <button class="btn" id="btn-invite">邀请好友</button>
+        <button class="btn primary wide" id="btn-copy-code">复制房号</button>
       </div>
     </div>
     <div class="lobby-box">
@@ -2353,24 +2352,9 @@ function openGameSettings(){
 }
 
 /* 分享 */
-function shareUrl(){
-  const loc = location.href.split('#')[0];
-  if (loc.indexOf('file:') === 0) return '';
-  return loc;
-}
-let SHARE_NOW = { text: '', title: '牛头王' };
-async function doShare(platform){
-  const url = shareUrl();
-  const text = SHARE_NOW.text + (url ? ' ' + url : '');
-  if (navigator.share){
-    try{
-      await navigator.share({ title: SHARE_NOW.title, text: SHARE_NOW.text, url: url || undefined });
-      return;
-    }catch(e){}
-  }
-  copyText(text);
-  toast('已复制，去' + (platform === 'qq' ? 'QQ' : platform === 'link' ? '浏览器' : '微信') + '粘贴给好友');
-}
+/* 分享：安卓好友发安装包，iPhone / 网页好友发链接 */
+const APK_DL_URL = 'https://niutouwang.netlify.app/niutouwang.apk';
+function inApp(){ return !!(window.NtwApp && typeof NtwApp.shareApk === 'function'); }
 function copyText(t){
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(t).catch(function(){ fallbackCopy(t); });
@@ -2388,26 +2372,48 @@ function fallbackCopy(t){
   try{ document.execCommand('copy'); }catch(e){}
   ta.remove();
 }
-function showShare(room){
-  const code = room || '';
-  SHARE_NOW = code
-    ? { title: '牛头王 · 房间 ' + code, text: '来打一局牛头王，房间号 ' + code + '，打开游戏 → 联机 → 加入房间。' }
-    : { title: '牛头王', text: SHARE_TEXT };
+function shareApk(target){
+  const tip = $('sh-tip');
+  if (!inApp()){
+    copyText(APK_DL_URL);
+    if (tip) tip.innerHTML = '当前是网页版，手机里没有安装包文件。安装包下载链接已复制，直接粘贴给好友即可。';
+    toast('安装包链接已复制');
+    return;
+  }
+  let r = '';
+  try { r = String(NtwApp.shareApk(target) || ''); } catch(e){ r = 'err|调用系统分享失败'; }
+  const i = r.indexOf('|');
+  const tag = i >= 0 ? r.slice(0, i) : 'err';
+  const msg = i >= 0 ? r.slice(i + 1) : r;
+  if (tag === 'noapp' || tag === 'err') copyText(APK_DL_URL);
+  if (tip){
+    tip.innerHTML = esc(msg) + (tag === 'noapp' || tag === 'err' ? '<br>同时已复制安装包下载链接，可直接粘贴发送。' : '');
+  }
+  if (tag === 'err') toast('没成功，已复制下载链接');
+}
+function showShare(){
   showMask(
-    '<h2>' + (code ? '邀请好友' : '分享游戏') + '</h2>' +
-    '<p class="desc">' + (code ? '房间号 <b>' + esc(code) + '</b> 一起发过去，对方点链接进来输入房号即可。' : '发给朋友，开黑时点同一个链接就能进同一局。') + '</p>' +
-    '<div class="share-grid">' +
-      '<button class="share-item" data-p="wechat"><span class="share-ico wx">微</span>微信好友</button>' +
-      '<button class="share-item" data-p="qq"><span class="share-ico qq">Q</span>QQ 好友</button>' +
-      '<button class="share-item" data-p="link"><span class="share-ico link">链</span>复制链接</button>' +
-    '</div>' +
-    '<button class="btn plain" id="btn-close-share">取消</button>'
+    '<h2>分享游戏</h2>' +
+    '<p class="desc">安卓好友：发安装包，点开就能装（约 200KB）。iPhone 好友：发网页链接，用 Safari 打开后「添加到主屏幕」即可全屏玩。</p>' +
+    '<button class="btn" id="sh-wx">存安装包 · 打开微信</button>' +
+    '<button class="btn" id="sh-qq">存安装包 · 打开QQ</button>' +
+    '<button class="btn plain" id="sh-sys">系统分享安装包</button>' +
+    '<button class="btn plain" id="sh-apk">复制安装包下载链接</button>' +
+    '<button class="btn plain" id="sh-web">复制网页版链接（iPhone）</button>' +
+    '<p class="desc" id="sh-tip" style="margin:12px 0 0;min-height:0"></p>' +
+    '<button class="btn plain" id="btn-close-share">关闭</button>'
   );
-  document.querySelectorAll('.share-item').forEach(function(b){
-    b.addEventListener('click', function(){
-      doShare(b.dataset.p);
-      hideMask();
-    });
+  $('sh-wx').addEventListener('click', function(){ shareApk('wechat'); });
+  $('sh-qq').addEventListener('click', function(){ shareApk('qq'); });
+  $('sh-sys').addEventListener('click', function(){ shareApk('system'); });
+  $('sh-apk').addEventListener('click', function(){
+    copyText(APK_DL_URL);
+    $('sh-tip').textContent = '安装包链接已复制：' + APK_DL_URL;
+  });
+  $('sh-web').addEventListener('click', function(){
+    const u = shareBase();
+    copyText(u);
+    $('sh-tip').textContent = '网页版链接已复制：' + u;
   });
   $('btn-close-share').addEventListener('click', hideMask);
 }
@@ -3314,7 +3320,6 @@ $('btn-copy-code').addEventListener('click', function(){
   copyText('牛头王 房间号 ' + NET.room);
   toast('房号已复制');
 });
-$('btn-invite').addEventListener('click', function(){ showShare(NET.room); });
 $('name-in').addEventListener('change', function(){
   const nm = $('name-in').value.trim().slice(0, 8) || NET.name;
   saveName(nm);
