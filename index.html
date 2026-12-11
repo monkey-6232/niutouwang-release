@@ -2394,17 +2394,13 @@ function shareApk(target){
 function showShare(){
   showMask(
     '<h2>分享游戏</h2>' +
-    '<p class="desc">安卓好友：发安装包，点开就能装（约 200KB）。iPhone 好友：发网页链接，用 Safari 打开后「添加到主屏幕」即可全屏玩。</p>' +
-    '<button class="btn" id="sh-wx">存安装包 · 打开微信</button>' +
-    '<button class="btn" id="sh-qq">存安装包 · 打开QQ</button>' +
-    '<button class="btn plain" id="sh-sys">系统分享安装包</button>' +
+    '<p class="desc">安卓好友：分享安装包，点开就能装（约 200KB）。iPhone 好友：复制网页版链接，用 Safari 打开后「添加到主屏幕」即可全屏玩。</p>' +
+    '<button class="btn primary" id="sh-sys">分享安装包</button>' +
     '<button class="btn plain" id="sh-apk">复制安装包下载链接</button>' +
     '<button class="btn plain" id="sh-web">复制网页版链接（iPhone）</button>' +
     '<p class="desc" id="sh-tip" style="margin:12px 0 0;min-height:0"></p>' +
     '<button class="btn plain" id="btn-close-share">关闭</button>'
   );
-  $('sh-wx').addEventListener('click', function(){ shareApk('wechat'); });
-  $('sh-qq').addEventListener('click', function(){ shareApk('qq'); });
   $('sh-sys').addEventListener('click', function(){ shareApk('system'); });
   $('sh-apk').addEventListener('click', function(){
     copyText(APK_DL_URL);
