@@ -1925,7 +1925,7 @@ function qrCanvas(text, target, fg, bg){
 
 /* 分享入口：固定标签地址 + 房号参数 */
 /* 分享基址：网页里打开就用当前地址（换托管不用改代码）；装包内（file://）用固定兜底 */
-const SHARE_FALLBACK = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@v2.2/index.html';
+const SHARE_FALLBACK = 'https://niutouwang.netlify.app/index.html';
 const SHARE_BASE = (function(){
   try{
     if (/^https?:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.host))
@@ -1936,7 +1936,7 @@ const SHARE_BASE = (function(){
 
 /* 装包内（file://）没有域名可用：启动时拉 version.json 里的 web 字段作为分享基址，
    以后换托管只改 version.json，不用重新打安装包 */
-const SHARE_VERSION_URL = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@main/version.json';
+const SHARE_VERSION_URL = 'https://niutouwang.netlify.app/version.json';
 let SHARE_WEB = '';
 try { SHARE_WEB = localStorage.getItem('ntw.web') || ''; } catch(e){}
 function shareBase(){
