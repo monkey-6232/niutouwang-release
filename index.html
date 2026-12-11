@@ -478,6 +478,8 @@
     border:1px solid rgba(255,209,74,.24);border-radius:8px;padding:3px 8px;letter-spacing:2px;
     font-variant-numeric:tabular-nums;
   }
+  /* 托管平台会在右下角塞一个悬浮角标，挡住牌桌，这里统一隐藏 */
+  iframe#nl-badge-frame,#netlify-badge,#netlify-drawer{display:none !important;visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
 </style>
 </head>
 <body>
