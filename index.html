@@ -254,6 +254,8 @@
   .chip .rb.w1{color:#3A2508;background:#FFD24A;}
   .chip .rb.w2{color:#FFF;background:#E8842A;}
   .chip .rb.w3{color:#FFF;background:#D8342A;box-shadow:0 0 7px rgba(216,52,42,.65);}
+.chip.out{opacity:.45;}
+.chip.out b{color:var(--dim);}
   .taken-grid{display:flex;flex-wrap:wrap;gap:6px;--cw:42px;--ch:58px;margin:0 0 8px;}
 
   .board{
@@ -648,14 +650,22 @@
       </div>
     </div>
     <div class="lobby-box">
-      <div class="label">玩家 <b id="lobby-count">1</b>/5</div>
+      <div class="label">玩家 <b id="lobby-count">1</b>/10</div>
       <div class="plist" id="plist"></div>
+    </div>
+    <div class="lobby-box">
+      <div class="label">玩法（房主可切换）</div>
+      <div class="opt-row" id="lobby-mode">
+        <button class="opt on" data-mode="classic">经典 66 分</button>
+        <button class="opt" data-mode="surv">生存 66 血</button>
+      </div>
+      <div class="lobby-tip" id="lobby-mode-tip" style="margin-top:8px">吃到的牛头累计到 66 分结束，分最少的人赢。</div>
     </div>
     <div class="lobby-foot">
       <div class="label">你的昵称</div>
       <input class="name-in" id="name-in" maxlength="8" placeholder="给自己起个名字">
       <button class="btn primary wide" id="btn-lobby-action">等待玩家加入</button>
-      <div class="lobby-tip" id="lobby-tip">至少 2 人才能开局，最多 5 人</div>
+      <div class="lobby-tip" id="lobby-tip">至少 2 人才能开局，最多 10 人</div>
     </div>
   </section>
 
@@ -2311,7 +2321,8 @@ function showRules(){
       '4. 如果它是这一行的<b>第 6 张</b>，整行 5 张归你。<br>' +
       '5. 如果它比所有行尾都小，你<b>自己选一行</b>收走。<br>' +
       '6. 牛头是负分：5 结尾 2 个、10 的倍数 3 个、11 的倍数 5 个、55 是 7 个，其余 1 个。<br>' +
-      '7. 十回合一轮，累计到 66 分结束，<b>牛头最少的人赢</b>。' +
+      '7. 十回合一轮，累计到 66 分结束，<b>牛头最少的人赢</b>。<br>' +
+      '8. <b>生存模式（仅联机）</b>：每人 66 点血，每轮吃到的牛头直接扣血，血到 0 就出局，最后活着的人赢。' +
     '</div>' +
     '<button class="btn primary" id="btn-close-rules">知道了</button>'
   );
@@ -2935,7 +2946,9 @@ async function loadP2P(){
    联机：网络与房间
    ============================================================ */
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const NET = { cid: '', name: '', room: '', host: false, ready: false, closing: false, players: [], lastMsg: 0, myIdx: 0, peers: {}, peerMap: {}, hostPid: '' };
+const NET = { cid: '', name: '', room: '', host: false, ready: false, closing: false, players: [], lastMsg: 0, myIdx: 0, peers: {}, peerMap: {}, hostPid: '', mode: 'classic' };
+const MAX_SEATS = 10;
+const START_HP = 66;
 let MODE = 'sp';
 let HG = null;              // 房主权威状态
 let V = null;               // 我方视图
@@ -3192,6 +3205,7 @@ function onNetMsg(m, pid){
 
   if (m.t === 'lb'){
     NET.players = m.players || [];
+    if (m.mode) NET.mode = m.mode;
     if (joinTimer){ clearTimeout(joinTimer); joinTimer = null; }
     if ($('s-lobby').classList.contains('on')) renderPlayers();
     return;
@@ -3222,7 +3236,7 @@ function hostOnHi(m){
   if (!HG){
     const ex = NET.players.find(function(p){ return p.cid === m.cid; });
     if (ex){ if (m.name) ex.name = m.name; }
-    else if (NET.players.length < 5) NET.players.push({ cid: m.cid, name: m.name || '玩家' });
+    else if (NET.players.length < MAX_SEATS) NET.players.push({ cid: m.cid, name: m.name || '玩家' });
     broadcastLobby();
   } else {
     const s = HG.seats.find(function(x){ return x.cid === m.cid; });
@@ -3246,7 +3260,7 @@ function hostOnBye(cid){
   }
 }
 function broadcastLobby(){
-  netSend({ t: 'lb', players: NET.players });
+  netSend({ t: 'lb', players: NET.players, mode: NET.mode });
   if ($('s-lobby').classList.contains('on')) renderPlayers();
 }
 
@@ -3278,13 +3292,40 @@ function renderPlayers(){
   if (NET.host){
     btn.disabled = NET.players.length < 2;
     btn.textContent = NET.players.length < 2 ? '等待玩家加入' : '开始对局（' + NET.players.length + ' 人）';
-    $('lobby-tip').textContent = NET.players.length < 2 ? '把房号发给朋友，至少 2 人才能开局' : '人齐了就可以开始';
+    $('lobby-tip').textContent = NET.players.length < 2 ? '把房号发给朋友，至少 2 人才能开局（最多 10 人）'
+      : (NET.players.length >= MAX_SEATS ? '已满 10 人，可以开始了' : '人齐了就可以开始，最多 10 人');
   } else {
     btn.disabled = true;
     btn.textContent = '等待房主开始';
     $('lobby-tip').textContent = '房主开始后会自动进入牌桌';
   }
+  renderLobbyMode();
 }
+
+/* 大厅里的玩法切换：只有房主能点，客人只看 */
+function renderLobbyMode(){
+  document.querySelectorAll('#lobby-mode .opt').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mode === NET.mode);
+    b.disabled = !NET.host;
+    b.style.opacity = NET.host ? '' : '.55';
+  });
+  const tip = $('lobby-mode-tip');
+  if (tip){
+    tip.textContent = NET.mode === 'surv'
+      ? '生存模式：每人 66 点血，每轮吃到的牛头直接扣血，血到 0 出局，活到最后的人赢。'
+      : '经典模式：吃到的牛头累计到 66 分结束，分最少的人赢。';
+  }
+}
+document.querySelectorAll('#lobby-mode .opt').forEach(function(b){
+  b.addEventListener('click', function(){
+    if (!NET.host) { toast('只有房主能切换玩法'); return; }
+    if (HG) { toast('对局进行中，打完这局再切'); return; }
+    NET.mode = b.dataset.mode;
+    renderLobbyMode();
+    broadcastLobby();
+    toast(NET.mode === 'surv' ? '已切换为生存模式' : '已切换为经典模式');
+  });
+});
 
 $('btn-create-room').addEventListener('click', function(){
   if (NET.ready) return;
@@ -3360,17 +3401,18 @@ $('btn-lobby-action').addEventListener('click', function(){
    ============================================================ */
 function hostStart(){
   if (!NET.players.length) return;
-  const ps = NET.players.slice(0, 5);
+  const ps = NET.players.slice(0, MAX_SEATS);
   const deck = shuffle(makeDeck());
   HG = {
+    mode: NET.mode === 'surv' ? 'surv' : 'classic',
     seats: ps.map(function(p){
-      return { cid: p.cid, name: p.name, hand: [], taken: [], roundTaken: [], total: 0, pending: null, connected: true, lastSeen: Date.now() };
+      return { cid: p.cid, name: p.name, hand: [], taken: [], roundTaken: [], total: 0, hp: START_HP, out: false, pending: null, connected: true, lastSeen: Date.now() };
     }),
     rows: [], round: 1, turn: 1, over: false, phase: 'collect', waitFrom: Date.now(), nextAt: 0
   };
   HG.seats.forEach(function(s){ s.hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; }); });
   for (let i = 0; i < 4; i++) HG.rows.push([deck.pop()]);
-  netSend({ t: 'go', seats: HG.seats.map(function(s){ return { cid: s.cid, name: s.name }; }) });
+  netSend({ t: 'go', mode: HG.mode, seats: HG.seats.map(function(s){ return { cid: s.cid, name: s.name }; }) });
   startHostTimer();
   hostPush(null);
 }
@@ -3378,12 +3420,13 @@ function hostStart(){
 function hostPacket(idx, anim){
   const s = HG.seats[idx];
   const p = {
-    t: 'gs', to: s.cid, i: idx,
+    t: 'gs', to: s.cid, i: idx, mode: HG.mode || 'classic',
     round: HG.round, turn: HG.turn, phase: HG.phase, over: HG.over,
     rows: HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); }),
     seats: HG.seats.map(function(x){
       return {
-        name: x.name, total: x.total, hand: x.hand.length, connected: x.connected, pending: !!x.pending,
+        name: x.name, total: x.total, hp: x.hp, out: !!x.out,
+        hand: x.hand.length, connected: x.connected, pending: !!x.pending,
         got: bullsOf(x.roundTaken || []),
         taken: (x.roundTaken || []).map(function(c){ return c.v; })
       };
@@ -3439,30 +3482,48 @@ function hostResolve(){
   if (!HG || HG.phase !== 'collect') return;
   const plays = [];
   HG.seats.forEach(function(s, i){ if (s.pending) plays.push({ i: i, card: s.pending }); });
-  if (!plays.length) return;
+  if (!plays.length){
+    // 兜底：牌都出完了却没结算（例如中途有人出局导致牌数对不齐），直接把这一轮结掉
+    if (HG.seats.every(function(s){ return s.out || s.hand.length === 0; })) hostFinish({ plays: [], steps: [] });
+    return;
+  }
   HG.phase = 'resolving';
 
+  const surv = HG.mode === 'surv';
   const order = resolveOrder(plays);
   const steps = [];
   order.forEach(function(pl){
     const seat = HG.seats[pl.i];
     const res = placeCard(HG.rows, pl.card, null);
+    let dmg = 0;
     if (res.took){
       seat.taken = seat.taken.concat(res.took);
       seat.roundTaken = seat.roundTaken.concat(res.took);
+      dmg = bullsOf(res.took);
+      if (surv){
+        seat.hp = Math.max(0, seat.hp - dmg);
+        if (seat.hp <= 0){ seat.out = true; seat.hand = []; }
+      }
     }
     seat.pending = null;
     steps.push({
-      i: pl.i, v: pl.card.v, row: res.row,
+      i: pl.i, v: pl.card.v, row: res.row, dmg: dmg,
+      hp: seat.hp, out: !!seat.out,
       took: res.took ? res.took.map(function(c){ return c.v; }) : [],
       rows: HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); })
     });
   });
 
   HG.turn = Math.min(11, HG.turn + 1);
-  const anim = { plays: order.map(function(p){ return { i: p.i, v: p.card.v }; }), steps: steps };
+  hostFinish({ plays: order.map(function(p){ return { i: p.i, v: p.card.v }; }), steps: steps });
+}
 
-  const roundOver = HG.seats.every(function(s){ return s.hand.length === 0 && !s.pending; });
+/* 一轮是否结束：生存模式看存活人数，经典模式看是否有人到 66 分 */
+function hostFinish(anim){
+  const surv = HG.mode === 'surv';
+  const aliveCnt = HG.seats.filter(function(s){ return !s.out; }).length;
+  const roundOver = (surv && aliveCnt <= 1) ||
+    HG.seats.every(function(s){ return s.out || (s.hand.length === 0 && !s.pending); });
   if (roundOver){
     const ranking = [];
     let anyOver = false;
@@ -3470,10 +3531,14 @@ function hostResolve(){
       const got = bullsOf(s.roundTaken);
       s.total += got;
       s.roundTaken = [];
-      if (s.total >= 66) anyOver = true;
-      ranking.push({ i: i, name: s.name, got: got, total: s.total });
+      ranking.push({ i: i, name: s.name, got: got, total: s.total, hp: s.hp, out: !!s.out });
     });
-    anim.roundEnd = { ranking: ranking, over: anyOver };
+    if (surv){
+      anyOver = HG.seats.filter(function(s){ return !s.out; }).length <= 1;
+    } else {
+      anyOver = HG.seats.some(function(s){ return s.total >= 66; });
+    }
+    anim.roundEnd = { ranking: ranking, over: anyOver, mode: HG.mode };
     HG.phase = anyOver ? 'over' : 'roundEnd';
     HG.over = anyOver;
     HG.nextAt = Date.now() + 5200;
@@ -3488,6 +3553,7 @@ function hostNextRound(){
   if (!HG || HG.over) return;
   const deck = shuffle(makeDeck());
   HG.seats.forEach(function(s){
+    if (s.out){ s.hand = []; s.taken = []; s.roundTaken = []; s.pending = null; return; }
     s.hand = deck.splice(0, 10).sort(function(a, b){ return a.v - b.v; });
     s.taken = []; s.roundTaken = []; s.pending = null;
   });
@@ -3531,7 +3597,7 @@ function applyGS(p){
   const roundChanged = V && p.round !== V.round;
   NET.myIdx = p.i;
   V = {
-    i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
+    i: p.i, mode: p.mode || 'classic', round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
     rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
     seats: p.seats,
     hand: p.you.map(function(v){ return cardOf(v); }),
@@ -3556,9 +3622,13 @@ function renderMP(){
   let h = '';
   V.seats.forEach(function(s, i){
     const got = s.got || 0;
-    h += '<div class="chip' + (i === V.i ? ' me' : '') + '" data-seat="' + i + '">' +
-           '<span class="dot"></span><span>' + esc(s.name) + '</span><b>' + s.total + '</b>' +
-           '<span class="rb ' + rbCls(got) + '">+' + got + '</span>' +
+    const surv = V.mode === 'surv';
+    const main = surv ? (s.hp | 0) : s.total;
+    const unit = surv ? ' 血' : '';
+    h += '<div class="chip' + (i === V.i ? ' me' : '') + (s.out ? ' out' : '') + '" data-seat="' + i + '">' +
+           '<span class="dot"></span><span>' + esc(s.name) + '</span><b>' + main + unit + '</b>' +
+           (s.out ? '<span class="rb w3">出局</span>'
+                  : '<span class="rb ' + rbCls(got) + '">+' + got + '</span>') +
            '<span class="cnt">' + s.hand + '张</span>' + (s.connected ? '' : '<span class="cnt">离线</span>') +
          '</div>';
   });
@@ -3592,6 +3662,7 @@ function renderStripMP(){
   if (!V || V.phase !== 'collect'){ box.innerHTML = ''; return; }
   let html = '';
   V.seats.forEach(function(s, i){
+    if (s.out) return;
     html += '<div class="slotbox" data-strip="' + i + '">' +
               '<div class="who">' + esc(s.name) + '</div>' +
               '<div class="card ' + (s.pending ? 'back' : 'wait') + '">' + (s.pending ? '' : '…') + '</div>' +
@@ -3609,7 +3680,7 @@ function renderHandMP(){
   box.querySelectorAll('.card').forEach(function(el){
     el.addEventListener('click', function(){
       if (!V || V.phase !== 'collect' || MPanimating) return;
-      if (V.seats[V.i].pending) return;
+      if (V.seats[V.i].pending || V.seats[V.i].out) return;
       const v = Number(el.dataset.v);
       MPsel = (MPsel && MPsel.v === v) ? null : (V.hand.find(function(c){ return c.v === v; }) || null);
       if (MPsel) FX.select(); else FX.unselect();
@@ -3625,6 +3696,11 @@ function renderBarMP(){
   if (!V){ btn.disabled = true; hint.textContent = '等待开局…'; return; }
   if (MPanimating){ btn.disabled = true; hint.textContent = '按数字从小到大落桌…'; return; }
   const me = V.seats[V.i];
+  if (me && me.out){
+    btn.disabled = true;
+    hint.textContent = '你已出局，观战中 · 等这局结束';
+    return;
+  }
   if (me && me.pending){
     const done = V.seats.filter(function(s){ return s.pending; }).length;
     btn.disabled = true;
@@ -3705,7 +3781,18 @@ async function playMPAnim(p){
     if (st.took && st.took.length){
       let b = 0;
       st.took.forEach(function(v){ b += BULL(v); });
-      toast((names[st.i] || '玩家') + ' 收走 ' + b + ' 个牛头');
+      const surv = V && V.mode === 'surv';
+      toast((names[st.i] || '玩家') + (surv ? ' 吃了 ' + b + ' 个牛头 −' + b + ' 血' : ' 收走 ' + b + ' 个牛头'));
+      if (surv && typeof st.hp === 'number'){
+        const s2 = V.seats[st.i];
+        if (s2){ s2.hp = st.hp; if (st.out) s2.out = true; }
+        const chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
+        if (chip){
+          const bEl = chip.querySelector('b');
+          if (bEl) bEl.textContent = st.hp + ' 血';
+          if (st.out){ chip.classList.add('out'); toast((names[st.i] || '玩家') + ' 血量归零，出局'); }
+        }
+      }
       if (box) box.classList.add('done');
       await sleep(360);
     } else {
@@ -3723,7 +3810,7 @@ async function playMPAnim(p){
 function applyGSPlain(p){
   NET.myIdx = p.i;
   V = {
-    i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
+    i: p.i, mode: p.mode || 'classic', round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
     rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
     seats: p.seats,
     hand: p.you.map(function(v){ return cardOf(v); }),
@@ -3733,18 +3820,41 @@ function applyGSPlain(p){
 }
 
 function showMPRoundEnd(re){
-  const sorted = re.ranking.slice().sort(function(a, b){ return a.total - b.total; });
+  const surv = re.mode === 'surv';
+  const sorted = re.ranking.slice().sort(function(a, b){
+    if (surv){
+      if (a.out !== b.out) return a.out ? 1 : -1;
+      if (b.hp !== a.hp) return b.hp - a.hp;
+      return a.total - b.total;
+    }
+    return a.total - b.total;
+  });
   let rows = '';
   sorted.forEach(function(r){
+    const tail = surv
+      ? (r.out ? '<span class="v">已出局 · 吃 ' + r.got + '</span>'
+               : '<span class="v">剩余 <b>' + r.hp + '</b> 血 · 本轮 −' + r.got + '</span>')
+      : '<span class="v">本轮 <b>' + r.got + '</b> · 累计 ' + r.total + '</span>';
     rows += '<li class="' + (r.i === V.i ? 'me' : '') + '">' +
-              '<span class="nm">' + esc(r.name) + '</span>' +
-              '<span class="v">本轮 <b>' + r.got + '</b> · 累计 ' + r.total + '</span></li>';
+              '<span class="nm">' + esc(r.name) + '</span>' + tail + '</li>';
   });
   if (re.over){
-    const win = sorted[0];
+    let win = null, title = '', desc = '';
+    if (surv){
+      const alive = sorted.filter(function(r){ return !r.out; });
+      win = alive.length ? alive[0] : sorted[0];
+      title = win.i === V.i ? '你是最后的幸存者' : '这局结束了';
+      desc = alive.length
+        ? esc(win.name) + ' 还剩 ' + win.hp + ' 点血，活到了最后。'
+        : '全员出局，' + esc(win.name) + ' 血量排名第一。';
+    } else {
+      win = sorted[0];
+      title = win.i === V.i ? '你赢了' : '这局结束了';
+      desc = esc(win.name) + ' 牛头最少，共 ' + win.total + ' 分。';
+    }
     if (win.i === V.i) FX.win(); else FX.lose();
-    showMask('<h2>' + (win.i === V.i ? '你赢了' : '这局结束了') + '</h2>' +
-      '<p class="desc">' + esc(win.name) + ' 牛头最少，共 ' + win.total + ' 分。</p>' +
+    showMask('<h2>' + title + '</h2>' +
+      '<p class="desc">' + desc + '</p>' +
       '<ul class="rank">' + rows + '</ul>' +
       (NET.host ? '<button class="btn primary" id="btn-mp-again">再来一局</button>'
                 : '<p class="desc" style="margin:12px 0 0">等待房主开新一局…</p>') +
