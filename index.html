@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.9-->
+<!--NTW_APP:0.10-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -267,7 +267,13 @@
     min-height:14px;padding:2px 4px;
   }
   .strip .card{--cw:var(--cwm);--ch:var(--chm);}
-  .strip .slotbox{display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .2s,transform .2s;}
+  .strip .slotbox{display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .2s,transform .2s;position:relative;}
+  .strip .ord{
+    position:absolute;top:-4px;left:-4px;z-index:3;min-width:15px;height:15px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;padding:0 3px;
+    background:rgba(20,12,7,.9);color:var(--gold);border:1px solid rgba(255,210,74,.55);
+    font-size:9px;font-weight:800;font-style:normal;line-height:1;
+  }
   .strip .slotbox.live{transform:translateY(-5px);}
   .strip .slotbox.live .card{box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.4);}
   .strip .slotbox.done{opacity:.22;}
@@ -597,7 +603,7 @@
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.9 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.10 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -2593,11 +2599,13 @@ function renderStrip(plays, done){
     return;
   }
   let html = '';
-  for (const p of plays){
+  const sorted = plays.slice().sort(function(a, b){ return a.card.v - b.card.v; });
+  sorted.forEach(function(p, k){
     html += '<div class="slotbox' + (done && done[p.i] ? ' done' : '') + '" data-strip="' + p.i + '">' +
+              '<i class="ord">' + (k + 1) + '</i>' +
               '<div class="who">' + S.seats[p.i].name + '</div>' + cardHTML(p.card) +
             '</div>';
-  }
+  });
   box.innerHTML = html;
 }
 function markStrip(seatIdx){
@@ -2609,7 +2617,7 @@ function renderBar(){
   const btn = $('btn-play');
   const hint = $('hint');
   if (chooseMode){ btn.disabled = true; return; }
-  if (busy){ btn.disabled = true; hint.textContent = '结算中…'; return; }
+  if (busy){ btn.disabled = true; hint.textContent = '按数字从小到大落桌…'; return; }
   btn.disabled = !sel;
   if (sel) hint.textContent = '已选 ' + sel.v + '（' + sel.b + ' 个牛头），确认出牌';
   else hint.textContent = '选一张手牌，注意别让自己收牌';
@@ -3359,7 +3367,7 @@ function renderBarMP(){
   const btn = $('btn-play');
   const hint = $('hint');
   if (!V){ btn.disabled = true; hint.textContent = '等待开局…'; return; }
-  if (MPanimating){ btn.disabled = true; hint.textContent = '结算中…'; return; }
+  if (MPanimating){ btn.disabled = true; hint.textContent = '按数字从小到大落桌…'; return; }
   const me = V.seats[V.i];
   if (me && me.pending){
     const done = V.seats.filter(function(s){ return s.pending; }).length;
@@ -3396,8 +3404,9 @@ async function playMPAnim(p){
 
   // 1) 亮牌
   let html = '';
-  p.anim.plays.forEach(function(pl){
+  p.anim.plays.slice().sort(function(a, b){ return a.v - b.v; }).forEach(function(pl, k){
     html += '<div class="slotbox" data-strip="' + pl.i + '">' +
+              '<i class="ord">' + (k + 1) + '</i>' +
               '<div class="who">' + esc(names[pl.i] || '') + '</div>' + cardHTML(cardOf(pl.v)) +
             '</div>';
   });
