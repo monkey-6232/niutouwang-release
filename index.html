@@ -1936,7 +1936,7 @@ const SHARE_BASE = (function(){
 
 /* 装包内（file://）没有域名可用：启动时拉 version.json 里的 web 字段作为分享基址，
    以后换托管只改 version.json，不用重新打安装包 */
-const SHARE_VERSION_URL = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@v2.2/version.json';
+const SHARE_VERSION_URL = 'https://testingcf.jsdelivr.net/gh/monkey-6232/niutouwang-release@main/version.json';
 let SHARE_WEB = '';
 try { SHARE_WEB = localStorage.getItem('ntw.web') || ''; } catch(e){}
 function shareBase(){
