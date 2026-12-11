@@ -1,7 +1,7 @@
 {
-  "code": 24,
-  "name": "2.4",
-  "apk": "niutouwang.apk",
-  "note": "牛头王 v2.4 · 新版桌面图标：换成牛头 logo，深棕底配金色，自适应图标（Android 8+ 自动裁圆/方/水滴）全部适配，小尺寸也认得出来。玩法与界面未改动。",
-  "web": "https://niutouwang.netlify.app"
+    "code":  25,
+    "name":  "2.5",
+    "apk":  "niutouwang.apk",
+    "note":  "牛头王 v2.5 · 分享升级：设置 →「分享游戏」现在能把安装包存到手机「下载」文件夹并直接跳转微信 / QQ 发送，安卓好友点开即装；另有「系统分享安装包」和两个复制链接。联机房间去掉了「邀请好友」，只保留「复制房号」。",
+    "web":  "https://niutouwang.netlify.app"
 }
