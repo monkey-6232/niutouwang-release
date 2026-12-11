@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--NTW_APP:0.10-->
+<!--NTW_APP:0.11-->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -583,6 +583,7 @@
       <button class="btn primary" id="btn-create-room">创建房间</button>
       <button class="btn" id="btn-join-room">加入房间</button>
       <div class="netline" style="justify-content:center;"><i id="net-dot-2"></i><span id="net-text-2">未连接</span></div>
+      <div id="sig-line" style="font-size:11px;color:var(--dim);text-align:center;letter-spacing:.5px;">信令 —/4</div>
     </div>
     <div class="online-tip">房主一人算牌局，客人只做展示，不需要服务器。房间号由房主生成，发给朋友即可。牌桌上的手牌只发给本人，别人收到的只有张数。</div>
   </section>
@@ -603,7 +604,7 @@
       <button class="list-item" id="set-update" style="display:none"><span>检查更新</span><span class="v" id="v-update">›</span></button>
       <button class="list-item" id="set-src" style="display:none"><span>更新源</span><span class="v" id="v-src">未设置</span></button>
     </div>
-    <div class="mode-hint">网页 v0.10 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
+    <div class="mode-hint">网页 v0.11 · 安装包 <b id="app-ver">—</b> · 基础玩法（6 nimmt! 规则）· 单机 + 联机（P2P，无需服务器）。Pro 进阶玩法开发中。</div>
   </section>
 
   <!-- ===== 房间大厅 ===== -->
@@ -2009,7 +2010,7 @@ document.querySelectorAll('[data-back]').forEach(function(b){
 $('go-mode').addEventListener('click', function(){ show('mode'); });
 $('go-settings').addEventListener('click', function(){ refreshSettings(); show('settings'); });
 $('go-single').addEventListener('click', function(){ syncSetupUI(); show('setup'); });
-$('go-online').addEventListener('click', function(){ show('online'); });
+$('go-online').addEventListener('click', function(){ show('online'); probeRelays(); });
 $('btn-home').addEventListener('click', function(){
   if (MODE === 'mp'){
     showMask('<h2>离开牌局</h2><p class="desc">离开后你的座位会交给自动出牌，房间不会散。</p>' +
@@ -2724,7 +2725,6 @@ const NTW_RELAYS = [
   'wss://yabu.me/v2',
   'wss://relay.mostro.network',
   'wss://nostr.sathoarder.com',
-  'wss://relay.fountain.fm',
   'wss://nostr.data.haus'
 ];
 const NTW_ICE = [
@@ -2814,6 +2814,78 @@ function netSetStatus(state){
   });
 }
 
+/* 信令健康检查：直达各中继，看实际有几个能握手 */
+let sigProbing = false, sigOk = 0;
+function probeRelays(){
+  const el = $('sig-line');
+  if (!el || sigProbing) return;
+  sigProbing = true; sigOk = 0;
+  let done = 0;
+  el.style.color = 'var(--dim)';
+  el.textContent = '信令 检测中…';
+  NTW_RELAYS.forEach(function(url){
+    let finished = false;
+    const fin = function(good){
+      if (finished) return;
+      finished = true;
+      done++;
+      if (good) sigOk++;
+      if (done < NTW_RELAYS.length){
+        el.textContent = '信令 ' + sigOk + '/' + done + ' …';
+        return;
+      }
+      sigProbing = false;
+      if (sigOk >= 3){
+        el.textContent = '信令 ' + sigOk + '/' + NTW_RELAYS.length + ' 可用';
+      } else if (sigOk > 0){
+        el.textContent = '信令 ' + sigOk + '/' + NTW_RELAYS.length + ' 可用（网络较差，可能要多等几秒）';
+        el.style.color = 'var(--gold)';
+      } else {
+        el.textContent = '信令全部不可用，换网络（WiFi/流量）再试';
+        el.style.color = 'var(--red)';
+      }
+    };
+    try {
+      const ws = new WebSocket(url);
+      const t = setTimeout(function(){ try{ ws.close(); }catch(e){} fin(false); }, 4500);
+      ws.onopen = function(){ clearTimeout(t); try{ ws.close(); }catch(e){} fin(true); };
+      ws.onerror = function(){ clearTimeout(t); fin(false); };
+    } catch(e){ fin(false); }
+  });
+}
+
+const TURN_MS = 20000;          // 每回合等待出牌的上限
+let rejoinTimer = null, rejoinTries = 0;
+
+/* 客机掉线后自动重连，保留 cid 让房主认回原座位 */
+function scheduleRejoin(){
+  if (NET.host || NET.closing || rejoinTimer) return;
+  if (rejoinTries >= 8){ toast('重连失败，请回到联机页重新加入'); return; }
+  rejoinTries++;
+  netSetStatus('connecting');
+  rejoinTimer = setTimeout(function(){
+    rejoinTimer = null;
+    if (NET.closing || NET.host) return;
+    const code = NET.room;
+    if (!code) return;
+    if (P2P.room){ try { P2P.room.leave(); } catch(e){} }
+    P2P.room = null; P2P.send = null; P2P.alive = false;
+    NET.ready = false; NET.peers = {}; NET.peerMap = {}; NET.hostPid = '';
+    netConnect(code, false, function(err){
+      if (err){ scheduleRejoin(); return; }
+      rejoinTries = 0;
+      netSend({ t: 'hi', cid: NET.cid, name: NET.name });
+      if (!$('s-lobby').classList.contains('on') && MODE !== 'mp'){
+        $('lobby-code').textContent = code;
+        $('name-in').value = NET.name;
+        show('lobby');
+      }
+      startNetTimers();
+      toast('已重新连上房间');
+    });
+  }, Math.min(6000, 1200 * rejoinTries));
+}
+
 function netConnect(room, isHost, cb){
   NET.room = room;
   NET.host = isHost;
@@ -2863,8 +2935,10 @@ async function startSession(cb){
     if (cid && NET.peerMap[cid] === pid) delete NET.peerMap[cid];
     if (NET.host){
       if (cid) hostOnBye(cid);
-    } else if (cid && NET.players.length && cid === NET.players[0].cid){
-      toast('房主离开了房间');
+    } else if (pid === NET.hostPid || (cid && NET.players.length && cid === NET.players[0].cid)){
+      NET.hostPid = '';
+      toast('和房主断开，正在自动重连…');
+      scheduleRejoin();
     }
   });
 
@@ -2906,6 +2980,8 @@ function leaveRoom(silent){
   netSend({ t: 'bye', cid: NET.cid });
   NET.closing = true;
   stopNetTimers();
+  if (rejoinTimer){ clearTimeout(rejoinTimer); rejoinTimer = null; }
+  rejoinTries = 0;
   if (P2P.room){ try { P2P.room.leave(); } catch(e){} }
   P2P.room = null; P2P.send = null; P2P.alive = false;
   NET.ready = false; NET.players = []; NET.room = ''; NET.peers = {}; NET.peerMap = {}; NET.hostPid = '';
@@ -2952,6 +3028,8 @@ function onNetMsg(m, pid){
   }
   if (m.t === 'go'){
     MODE = 'mp'; MPsel = null; V = null;
+    MPanimating = false; mpQueue = null;
+    if (rejoinTimer){ clearTimeout(rejoinTimer); rejoinTimer = null; }
     hideMask();
     $('hdr-room').style.display = '';
     $('hdr-room').textContent = NET.room;
@@ -2978,7 +3056,13 @@ function hostOnHi(m){
     broadcastLobby();
   } else {
     const s = HG.seats.find(function(x){ return x.cid === m.cid; });
-    if (s){ s.connected = true; s.lastSeen = Date.now(); if (m.name) s.name = m.name; hostPush(null); }
+    if (s){
+      const wasOff = !s.connected;
+      s.connected = true; s.lastSeen = Date.now(); if (m.name) s.name = m.name;
+      // 断线回来：先把牌桌推回去，再补一份完整状态
+      if (wasOff) netSendToPeer(NET.peerMap[m.cid] || '', { t: 'go', seats: HG.seats.map(function(x){ return { cid: x.cid, name: x.name }; }) });
+      hostPush(null);
+    }
     else netSendTo(m.cid, { t: 'busy' });
   }
 }
@@ -3136,6 +3220,7 @@ function hostPacket(idx, anim){
     }),
     you: s.hand.map(function(c){ return c.v; })
   };
+  if (HG.phase === 'collect') p.dl = HG.waitFrom + TURN_MS;
   if (anim) p.anim = anim;
   return p;
 }
@@ -3163,12 +3248,12 @@ function hostAc(cid, v){
   setTimeout(hostTryResolve, 350);
 }
 
-function hostTryResolve(){
+function hostTryResolve(force){
   if (!HG || HG.phase !== 'collect') return;
   const now = Date.now();
   HG.seats.forEach(function(s){
     if (s.pending || !s.hand.length) return;
-    if (!s.connected || now - s.lastSeen > 12000){
+    if (force || !s.connected || now - s.lastSeen > 12000){
       s.pending = greedyBest(s.hand, HG.rows) || s.hand[0];
       s.auto = true;
       const k = s.hand.findIndex(function(c){ return c.v === s.pending.v; });
@@ -3260,7 +3345,7 @@ function startHostTimer(){
     });
     if (needCheck) hostTryResolve();
     if (HG.phase === 'collect'){
-      if (now - HG.waitFrom > 45000) hostTryResolve();
+      if (now - HG.waitFrom > TURN_MS) hostTryResolve(true);
     } else if (HG.phase === 'roundEnd' && now > HG.nextAt){
       hostNextRound();
     }
@@ -3279,7 +3364,8 @@ function applyGS(p){
     i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
     rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
     seats: p.seats,
-    hand: p.you.map(function(v){ return cardOf(v); })
+    hand: p.you.map(function(v){ return cardOf(v); }),
+    dl: p.dl || 0
   };
   if (MODE !== 'mp'){
     MODE = 'mp';
@@ -3377,8 +3463,24 @@ function renderBarMP(){
   }
   if (V.phase !== 'collect'){ btn.disabled = true; hint.textContent = '本轮结算中…'; return; }
   btn.disabled = !MPsel;
-  hint.textContent = MPsel ? ('已选 ' + MPsel.v + '（' + MPsel.b + ' 个牛头），确认出牌') : '选一张手牌，同时出牌';
+  if (MPsel){
+    hint.textContent = '已选 ' + MPsel.v + '（' + MPsel.b + ' 个牛头），确认出牌';
+  } else {
+    const left = V.dl ? Math.max(0, Math.ceil((V.dl - Date.now()) / 1000)) : 0;
+    hint.textContent = V.dl ? ('选一张手牌 · 还剩 ' + left + ' 秒自动出牌') : '选一张手牌，同时出牌';
+  }
 }
+
+/* 出牌倒计时：每 500ms 刷新一次提示 */
+setInterval(function(){
+  if (MODE !== 'mp' || !V || V.phase !== 'collect' || MPanimating || MPsel || !V.dl) return;
+  const me = V.seats[V.i];
+  if (!me || me.pending) return;
+  const hint = $('hint');
+  if (!hint) return;
+  const left = Math.max(0, Math.ceil((V.dl - Date.now()) / 1000));
+  hint.textContent = left > 0 ? ('选一张手牌 · 还剩 ' + left + ' 秒自动出牌') : '时间到，正在自动出牌…';
+}, 500);
 
 function mpSubmit(){
   if (!V || !MPsel || MPanimating || V.phase !== 'collect') return;
@@ -3454,7 +3556,8 @@ function applyGSPlain(p){
     i: p.i, round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
     rows: p.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }),
     seats: p.seats,
-    hand: p.you.map(function(v){ return cardOf(v); })
+    hand: p.you.map(function(v){ return cardOf(v); }),
+    dl: p.dl || 0
   };
   renderMP();
 }
