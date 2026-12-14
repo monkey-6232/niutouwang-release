@@ -295,7 +295,12 @@
   }
   .strip .slotbox.live{transform:translateY(-5px);}
   .strip .slotbox.live .card{box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.4);}
-  .strip .slotbox.done{opacity:.22;}
+  .strip .slotbox.done{opacity:1;}
+  .strip .slotbox.done .who{opacity:.42;}
+  .strip .slotbox.done .card{opacity:0;visibility:hidden;}
+  .strip .slotbox .card.flying{opacity:0;transition:opacity .12s linear;}
+  .strip.play .slotbox.done::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:40px;height:56px;border:1px dashed rgba(255,240,214,.2);border-radius:7px;box-sizing:border-box;}
   .strip .slotbox .who{font-size:10px;color:var(--sub);white-space:nowrap;}
   .strip .placeholder{font-size:12px;color:var(--dim);padding:10px 0;}
 
@@ -4271,6 +4276,9 @@ async function playSettleAnim(o){
       const to = slotEl.getBoundingClientRect();
       const g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
       if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
+      srcCard.classList.add('flying');
+      const slotBox = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
+      if (slotBox) slotBox.classList.add('done');
       await pdelay(40);
       await flight(g, to, pms(400), 3, 1.12);
       g.remove();
