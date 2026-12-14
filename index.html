@@ -234,22 +234,22 @@
   }
   .hdr .btn.quiet{background:transparent;border-color:rgba(255,209,74,.18);color:var(--sub);padding:5px 9px;font-size:12px;}
 
-  .scores{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;}
+  .scores{display:flex;gap:7px;overflow-x:auto;padding:6px 8px 14px;scrollbar-width:none;}
   .scores::-webkit-scrollbar{display:none;}
   .chip{
     flex:0 0 auto;display:flex;align-items:center;gap:5px;
     background:rgba(0,0,0,.24);border:1px solid rgba(255,209,74,.16);border-radius:999px;
-    padding:4px 9px;font-size:12px;color:var(--sub);
+    padding:6px 11px;font-size:12.5px;color:var(--sub);position:relative;
   }
-  .chip b{color:var(--head);font-size:13px;}
+  .chip b{color:var(--head);font-size:16.5px;letter-spacing:-.2px;}
   .chip.me{border-color:var(--gold);background:rgba(245,163,27,.16);}
-  .chip .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,209,74,.35);}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,209,74,.35);}
   .chip.me .dot{background:var(--gold);box-shadow:0 0 6px rgba(255,210,74,.8);}
   .chip .cnt{font-size:10px;color:var(--dim);}
   .chip .rb{
-    font-size:10px;font-weight:800;line-height:1;letter-spacing:0;
-    color:#8E7C63;background:rgba(255,255,255,.07);
-    border-radius:999px;padding:2px 5px;transition:background .18s,color .18s;
+    position:absolute;bottom:-9px;right:-3px;font-size:10px;font-weight:800;line-height:1;letter-spacing:0;
+    color:#8E7C63;background:rgba(255,255,255,.07);border:1px solid rgba(20,12,7,.7);
+    border-radius:999px;padding:3px 5px;transition:background .18s,color .18s;
   }
   .chip .rb.w1{color:#3A2508;background:#FFD24A;}
   .chip .rb.w2{color:#FFF;background:#E8842A;}
@@ -4395,41 +4395,38 @@ async function pileRow(rowIdx, nPile){
   if (!row) return;
   var cards = Array.prototype.slice.call(row.querySelectorAll('.card'));
   if (!cards.length) return;
-  var rr = row.getBoundingClientRect();
-  var fr = cards[0].getBoundingClientRect();
-  var tgtL = rr.left + Math.max(0, (rr.width - fr.width) / 2);
-  var tgtT = rr.top + (rr.height - fr.height) / 2;
-  var dur = pms(300);
+
+  /* 记下每张牌原来的左边界；之后每一步整体左移一格，形成「从右往左一张叠一张」的合拢 */
+  var L = cards.map(function(c){ return c.getBoundingClientRect().left; });
+  var acc = cards.map(function(){ return 0; });
+  var dur = pms(310);
   row.classList.add('piling');
+  cards.forEach(function(c, j){ c.style.zIndex = String(20 - j); });
   $('hint').textContent = '第 ' + (rowIdx + 1) + ' 行被收走 · 从右往左叠起';
-  await pdelay(pms(200));
+  await pdelay(pms(240));
 
-  /* 底座（本行最左那张）先挪到行的正中 */
-  var r0 = cards[0].getBoundingClientRect();
-  cards[0].style.transition = 'transform ' + pms(240) + 'ms cubic-bezier(.3,.8,.3,1)';
-  cards[0].style.transform = 'translate(' + (tgtL - r0.left) + 'px,' + (tgtT - r0.top) + 'px)';
-  cards[0].style.zIndex = '1';
-  await pdelay(pms(200));
-
-  /* 从最右一张开始，一张一张压上去 */
-  for (var idx = cards.length - 1; idx >= 1; idx--){
-    var c = cards[idx];
-    var k = cards.length - 1 - idx;
-    var r = c.getBoundingClientRect();
-    c.style.transition = 'transform ' + dur + 'ms cubic-bezier(.32,1.16,.36,1)';
-    c.style.transform = 'translate(' + (tgtL - r.left + k * 4.4) + 'px,' +
-                        (tgtT - r.top - k * 4.4) + 'px) rotate(' + (k * 1.3) + 'deg)';
-    c.style.zIndex = String(cards.length - k + 1);
-    $('hint').textContent = '叠牌 ' + (k + 1) + '/' + (cards.length - 1) + ' · 第 ' + (rowIdx + 1) + ' 行';
-    await pdelay(pms(210));
+  for (var i = cards.length - 1; i >= 1; i--){
+    var d = L[i - 1] - L[i];                     /* 往左挪一格 */
+    for (var j = i; j < cards.length; j++){
+      acc[j] += d;
+      var k = cards.length - 1 - j;              /* 叠层顺序：最右那张是第 0 层 */
+      var c = cards[j];
+      c.style.transition = 'transform ' + dur + 'ms cubic-bezier(.3,.95,.35,1)';
+      c.style.transform = 'translate(' + (acc[j] + k * 1.4) + 'px,' + (-k * 1.4) + 'px) rotate(' +
+                          (k * 0.5) + 'deg)';
+    }
+    cards[i].style.zIndex = String(60 + (cards.length - i));   /* 刚叠上去的那张在最上面 */
+    $('hint').textContent = '叠牌 ' + (cards.length - i) + '/' + (cards.length - 1) + ' · 第 ' + (rowIdx + 1) + ' 行';
+    await pdelay(dur * .74);
   }
-  await pdelay(pms(320));
+  await pdelay(dur * .55 + pms(240));
 
+  var base = cards[0].getBoundingClientRect();
   var badge = document.createElement('div');
   badge.className = 'pile-badge';
   badge.textContent = '\u00d7' + nPile;
-  badge.style.left = (tgtL + fr.width * .5) + 'px';
-  badge.style.top = (tgtT - 24) + 'px';
+  badge.style.left = (base.left + base.width * .5) + 'px';
+  badge.style.top = (base.top - 10) + 'px';
   document.body.appendChild(badge);
   $('hint').textContent = '整行叠起 · 共 ' + nPile + ' 张';
   await pdelay(pms(460));
