@@ -276,6 +276,7 @@
   .row.target{background:rgba(216,52,42,.16);box-shadow:inset 0 0 0 2px var(--red);}
   .row.choosable{box-shadow:inset 0 0 0 2px rgba(255,210,74,.75);cursor:pointer;}
   .row.full{background:rgba(216,52,42,.10);}
+  .row.piling{background:transparent;box-shadow:none;transition:background .3s,box-shadow .3s;}
   .row .slot{
     flex:0 0 auto;width:var(--cw);height:var(--ch);border-radius:7px;
     background:transparent;
@@ -379,7 +380,7 @@
   /* 吃行：整行飞向吃牌者头像 + 头像抖动 */
   .fly-layer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9000;}
   .fly-card{position:fixed;transition:transform .46s cubic-bezier(.4,0,.7,.35),opacity .46s ease-in;}
-  .chip.shake{animation:chipShake .5s ease-in-out;}
+  .chip.shake{animation:chipShake .72s ease-in-out;}
   @keyframes chipShake{
     0%{transform:translateX(0) scale(1);}
     18%{transform:translateX(-5px) scale(1.12);}
@@ -418,6 +419,7 @@
   .pile-ghost{background:linear-gradient(160deg,#5B3A22,#3A2517);border-radius:7px;
     border:1px solid rgba(255,210,74,.45);display:flex;align-items:center;justify-content:center;}
   .pile-ghost span{font-size:15px;font-weight:900;color:var(--gold);}
+  @keyframes absorbIn{0%,58%{opacity:1;}100%{opacity:0;}}
   .float-delta{position:fixed;transform:translate(-50%,-50%);z-index:8460;font-size:15px;font-weight:900;
     pointer-events:none;transition:transform .7s ease-out,opacity .7s ease-out;}
   .float-delta.bad{color:#FF7A6A;} .float-delta.good{color:var(--gold);}
@@ -4277,9 +4279,13 @@ async function playSettleAnim(o){
     if (chip) chip.classList.add('acting');
     $('hint').textContent = nameOf(st.i) + ' 打出 ' + st.v + ' → 第 ' + (st.row + 1) + ' 行';
     const slotEl = rowEl ? rowEl.querySelector('.slot') : null;
-    if (srcCard && slotEl){
+    const lastEl = rowEl ? rowEl.querySelector('.card:last-child') : null;
+    if (srcCard && (slotEl || lastEl)){
       const from = srcCard.getBoundingClientRect();
-      const to = slotEl.getBoundingClientRect();
+      const to = slotEl ? slotEl.getBoundingClientRect() : (function(){
+        const lr = lastEl.getBoundingClientRect();
+        return { left: lr.left + Math.min(14, lr.width * .22), top: lr.top, width: lr.width, height: lr.height };
+      })();
       const g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
       if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
       srcCard.classList.add('flying');
@@ -4292,10 +4298,13 @@ async function playSettleAnim(o){
       await pdelay(300);
     }
     const got = st.took || [];
-    cur[st.row] = got.length ? [st.v] : pre.concat([st.v]);
-    if (o.board) o.board(cur, st.v);
-    const fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
-    if (fresh) fresh.classList.add('pop');
+    const taking = got.length > 0;
+    if (!taking){
+      cur[st.row] = pre.concat([st.v]);
+      if (o.board) o.board(cur, st.v);
+      const fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
+      if (fresh) fresh.classList.add('pop');
+    }
     const doneSlot = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
     if (doneSlot) doneSlot.classList.add('done');
     const rowNow = $('row-' + st.row);
@@ -4306,14 +4315,16 @@ async function playSettleAnim(o){
     await pdelay(170);
 
     /* --- 4) 吃行 --- */
-    if (got.length){
+    if (taking){
       const nPile = pre.length + 1;
       verdictCard(st, nPile);
-      await pdelay(260);
+      await pdelay(420);
       await pileRow(st.row, nPile);
       await flyPile(st.row, st.i, nPile, chip);
       cur[st.row] = [st.v];
       if (o.board) o.board(cur);
+      const rowAfter = $('row-' + st.row);
+      if (rowAfter) rowAfter.classList.remove('piling');
       await settleStep(st, chip);
     }
   }
@@ -4384,23 +4395,44 @@ async function pileRow(rowIdx, nPile){
   if (!row) return;
   var cards = Array.prototype.slice.call(row.querySelectorAll('.card'));
   if (!cards.length) return;
-  var first = cards[0].getBoundingClientRect();
-  cards.forEach(function(c, idx){
+  var rr = row.getBoundingClientRect();
+  var fr = cards[0].getBoundingClientRect();
+  var tgtL = rr.left + Math.max(0, (rr.width - fr.width) / 2);
+  var tgtT = rr.top + (rr.height - fr.height) / 2;
+  var dur = pms(300);
+  row.classList.add('piling');
+  $('hint').textContent = '第 ' + (rowIdx + 1) + ' 行被收走 · 从右往左叠起';
+  await pdelay(pms(200));
+
+  /* 底座（本行最左那张）先挪到行的正中 */
+  var r0 = cards[0].getBoundingClientRect();
+  cards[0].style.transition = 'transform ' + pms(240) + 'ms cubic-bezier(.3,.8,.3,1)';
+  cards[0].style.transform = 'translate(' + (tgtL - r0.left) + 'px,' + (tgtT - r0.top) + 'px)';
+  cards[0].style.zIndex = '1';
+  await pdelay(pms(200));
+
+  /* 从最右一张开始，一张一张压上去 */
+  for (var idx = cards.length - 1; idx >= 1; idx--){
+    var c = cards[idx];
+    var k = cards.length - 1 - idx;
     var r = c.getBoundingClientRect();
-    c.style.transition = 'transform ' + pms(340) + 'ms cubic-bezier(.3,.9,.2,1)';
-    c.style.transform = 'translate(' + (first.left - r.left + idx * 2) + 'px,' +
-                        (first.top - r.top - idx * 2) + 'px) rotate(' +
-                        ((idx - (cards.length - 1) / 2) * 1.6) + 'deg)';
-    c.style.zIndex = String(idx + 1);
-  });
+    c.style.transition = 'transform ' + dur + 'ms cubic-bezier(.32,1.16,.36,1)';
+    c.style.transform = 'translate(' + (tgtL - r.left + k * 4.4) + 'px,' +
+                        (tgtT - r.top - k * 4.4) + 'px) rotate(' + (k * 1.3) + 'deg)';
+    c.style.zIndex = String(cards.length - k + 1);
+    $('hint').textContent = '叠牌 ' + (k + 1) + '/' + (cards.length - 1) + ' · 第 ' + (rowIdx + 1) + ' 行';
+    await pdelay(pms(210));
+  }
+  await pdelay(pms(320));
+
   var badge = document.createElement('div');
   badge.className = 'pile-badge';
-  badge.textContent = '×' + nPile;
-  badge.style.left = (first.left + first.width * .5) + 'px';
-  badge.style.top = (first.top - 6) + 'px';
+  badge.textContent = '\u00d7' + nPile;
+  badge.style.left = (tgtL + fr.width * .5) + 'px';
+  badge.style.top = (tgtT - 24) + 'px';
   document.body.appendChild(badge);
   $('hint').textContent = '整行叠起 · 共 ' + nPile + ' 张';
-  await pdelay(360);
+  await pdelay(pms(460));
 }
 
 async function flyPile(rowIdx, seatIdx, nPile, chip){
@@ -4416,9 +4448,12 @@ async function flyPile(rowIdx, seatIdx, nPile, chip){
   row.style.opacity = '0';
   if (badge) badge.remove();
   $('hint').textContent = '整叠牌飞向 ' + pbName(seatIdx);
+  var flyMs = pms(720);
+  var inner = g.firstChild;
+  if (inner) inner.style.animation = 'absorbIn ' + flyMs + 'ms ease-in forwards';
   chipEl.classList.add('shake');
-  setTimeout(function(){ chipEl.classList.remove('shake'); }, 520);
-  await flight(g, to, pms(430), -6, .14);
+  setTimeout(function(){ chipEl.classList.remove('shake'); }, flyMs * .8);
+  await flight(g, to, flyMs, -9, .12);
   g.remove();
   row.style.opacity = '';
 }
