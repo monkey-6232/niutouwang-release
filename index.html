@@ -296,6 +296,8 @@
   }
   .strip .slotbox.live{transform:translateY(-5px);}
   .strip .slotbox.live .card{box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.4);}
+  .strip.play .slotbox.hold .card{box-shadow:0 0 0 2px var(--gold),0 10px 18px rgba(0,0,0,.5);
+    transform:translateY(-8px) scale(1.06);}
   .strip .slotbox.done{opacity:1;}
   .strip .slotbox.done .who{opacity:.42;}
   .strip .slotbox.done .card{opacity:0;visibility:hidden;}
@@ -4273,60 +4275,90 @@ async function playSettleAnim(o){
     if (!st) continue;
     const pre = (cur[st.row] || []).slice();
     const rowEl = $('row-' + st.row);
-    const srcCard = strip.querySelector('.slotbox[data-seat="' + st.i + '"] .card');
-    const chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
+    const slotBox = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
+    const srcCard = slotBox ? slotBox.querySelector('.card') : null;
+    let chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
+    const got = st.took || [];
+    const taking = got.length > 0;
+
     if (rowEl) rowEl.classList.add('target');
     if (chip) chip.classList.add('acting');
     $('hint').textContent = nameOf(st.i) + ' 打出 ' + st.v + ' → 第 ' + (st.row + 1) + ' 行';
-    const slotEl = rowEl ? rowEl.querySelector('.slot') : null;
-    const lastEl = rowEl ? rowEl.querySelector('.card:last-child') : null;
-    if (srcCard && (slotEl || lastEl)){
-      const from = srcCard.getBoundingClientRect();
-      const to = slotEl ? slotEl.getBoundingClientRect() : (function(){
-        const lr = lastEl.getBoundingClientRect();
-        return { left: lr.left + Math.min(14, lr.width * .22), top: lr.top, width: lr.width, height: lr.height };
-      })();
-      const g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
-      if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
-      srcCard.classList.add('flying');
-      const slotBox = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
-      if (slotBox) slotBox.classList.add('done');
-      await pdelay(40);
-      await flight(g, to, pms(400), 3, to.width / Math.max(1, from.width));
-      g.remove();
-    } else {
-      await pdelay(300);
-    }
-    const got = st.took || [];
-    const taking = got.length > 0;
+
     if (!taking){
+      /* ===== 情况一：直接放进这一行 ===== */
+      const slotEl = rowEl ? rowEl.querySelector('.slot') : null;
+      if (srcCard && slotEl){
+        const from = srcCard.getBoundingClientRect();
+        const to = slotEl.getBoundingClientRect();
+        const g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
+        if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
+        srcCard.classList.add('flying');
+        if (slotBox) slotBox.classList.add('done');
+        await pdelay(40);
+        await flight(g, to, pms(400), 3, to.width / Math.max(1, from.width));
+        g.remove();
+      } else {
+        await pdelay(300);
+      }
       cur[st.row] = pre.concat([st.v]);
       if (o.board) o.board(cur, st.v);
       const fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
       if (fresh) fresh.classList.add('pop');
-    }
-    const doneSlot = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
-    if (doneSlot) doneSlot.classList.add('done');
-    const rowNow = $('row-' + st.row);
-    if (rowNow) rowNow.classList.remove('target');
-    if (chip) chip.classList.remove('acting');
-    if (o.onStep) o.onStep(st);
-    logPlayStep(st);
-    await pdelay(170);
 
-    /* --- 4) 吃行 --- */
-    if (taking){
-      const nPile = pre.length + 1;
+    } else {
+      /* ===== 情况二 / 三：整行先被收走，这张牌留在牌区，收完再放 ===== */
+      if (slotBox) slotBox.classList.add('hold');
+      const nPile = pre.length;                       /* 收走的是行里原有的牌，不含这一张 */
       verdictCard(st, nPile);
-      await pdelay(420);
+      await pdelay(pms(460));
       await pileRow(st.row, nPile);
       await flyPile(st.row, st.i, nPile, chip);
+
+      /* 该行腾空 */
+      cur[st.row] = [];
+      if (o.board) o.board(cur);
+      const rowNow = $('row-' + st.row);
+      if (rowNow) rowNow.classList.remove('piling');
+      await pdelay(pms(140));
+
+      /* 再把这张牌从牌区放到该行首位 */
       cur[st.row] = [st.v];
       if (o.board) o.board(cur);
-      const rowAfter = $('row-' + st.row);
-      if (rowAfter) rowAfter.classList.remove('piling');
+      const freshEl = document.querySelector('.card[data-fresh="' + st.v + '"]');
+      if (freshEl && srcCard){
+        freshEl.style.visibility = 'hidden';
+        const to = freshEl.getBoundingClientRect();
+        const from = srcCard.getBoundingClientRect();
+        const g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
+        if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
+        srcCard.classList.add('flying');
+        if (slotBox){ slotBox.classList.remove('hold'); slotBox.classList.add('done'); }
+        await pdelay(30);
+        await flight(g, to, pms(380), 2, to.width / Math.max(1, from.width));
+        g.remove();
+        freshEl.style.visibility = '';
+      } else if (slotBox){
+        slotBox.classList.remove('hold'); slotBox.classList.add('done');
+      }
+      const f2 = document.querySelector('.card[data-fresh="' + st.v + '"]');
+      if (f2) f2.classList.add('pop');
+    }
+
+    const doneSlot = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
+    if (doneSlot && !taking) doneSlot.classList.add('done');
+    const rowNow2 = $('row-' + st.row);
+    if (rowNow2) rowNow2.classList.remove('target');
+    if (chip) chip.classList.remove('acting');
+
+    if (o.onStep) o.onStep(st);
+    logPlayStep(st);
+
+    if (taking){
+      chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
       await settleStep(st, chip);
     }
+    await pdelay(pms(170));
   }
   await pdelay(180);
   strip.classList.remove('play');
@@ -4375,19 +4407,20 @@ function verdictCard(st, nPile){
       ? '比每一行尾牌都小 → 必须吃一行，你选了第 ' + (st.row + 1) + ' 行'
       : '比每一行尾牌都小 → 必须吃一行（系统挑了牛头最少的第 ' + (st.row + 1) + ' 行）';
   } else if (st.why === 'full'){
-    why = '第 ' + (st.row + 1) + ' 行已满 5 张 → 收走整行';
+    why = '第 ' + (st.row + 1) + ' 行已满 ' + nPile + ' 张 → 整行收走';
   } else {
     why = '第 ' + (st.row + 1) + ' 行被收走';
   }
   const d = document.createElement('div');
   d.className = 'verdict';
   d.innerHTML = '<b>' + esc(pbName(st.i)) + '</b> ' + why +
-                '<i>' + (st.preRow || []).join(' · ') + ' + ' + st.v + ' = ' + nPile + ' 张 · 合 ' + st.dmg + ' 个牛头</i>';
+                '<i>收走 ' + (st.preRow || []).join(' · ') + ' = ' + nPile + ' 张 · 合 ' + st.dmg + ' 个牛头；' +
+                st.v + ' 落到第 ' + (st.row + 1) + ' 行开头</i>';
   document.body.appendChild(d);
   setTimeout(function(){
     d.classList.add('gone');
     setTimeout(function(){ d.remove(); }, 340);
-  }, pms(1500));
+  }, pms(2100));
 }
 
 async function pileRow(rowIdx, nPile){
