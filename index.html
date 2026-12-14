@@ -391,6 +391,74 @@
   .hand.closing .card{animation:handIn .22s ease-out both;}
   @keyframes handIn{from{transform:translateX(-10px) scale(.94);opacity:.45;}to{transform:none;opacity:1;}}
   .tag.off{background:rgba(216,52,42,.22);color:#FF9A8A;border-color:rgba(255,154,138,.4);}
+  /* ==== v3.2 结算播放 ==== */
+  .strip.play{overflow-x:auto;overflow-y:hidden;justify-content:center;gap:6px;padding:4px 2px;margin-top:8px;scrollbar-width:none;}
+  .strip.play::-webkit-scrollbar{display:none;}
+  .strip.play .card{--cw:40px;--ch:56px;}
+  .strip.play .slotbox .who{font-size:9px;}
+  .card.flip{animation:flipIn .3s ease-out both;}
+  @keyframes flipIn{from{transform:rotateY(-92deg) scale(.92);opacity:.25;}to{transform:none;opacity:1;}}
+  .chip.acting{box-shadow:0 0 0 2px var(--gold);}
+  .verdict{position:fixed;left:50%;top:auto;bottom:112px;transform:translate(-50%,0);z-index:8500;max-width:88vw;
+    background:rgba(20,12,7,.94);border:1px solid rgba(255,210,74,.5);border-radius:12px;
+    padding:9px 13px;font-size:12.5px;line-height:1.5;color:var(--cream);text-align:center;
+    box-shadow:0 12px 26px rgba(0,0,0,.5);animation:vIn .26s ease-out;transition:opacity .3s,transform .3s;}
+  .verdict b{color:var(--gold);}
+  .verdict i{display:block;margin-top:4px;font-style:normal;font-size:11px;color:var(--sub);letter-spacing:.5px;}
+  .verdict.gone{opacity:0;transform:translate(-50%,8px);}
+  @keyframes vIn{from{opacity:0;transform:translate(-50%,-10px);}to{opacity:1;transform:translate(-50%,0);}}
+  .pile-badge{position:fixed;transform:translate(-50%,-50%);z-index:8450;
+    background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);animation:pop .22s ease-out;}
+  .pile-ghost{background:linear-gradient(160deg,#5B3A22,#3A2517);border-radius:7px;
+    border:1px solid rgba(255,210,74,.45);display:flex;align-items:center;justify-content:center;}
+  .pile-ghost span{font-size:15px;font-weight:900;color:var(--gold);}
+  .float-delta{position:fixed;transform:translate(-50%,-50%);z-index:8460;font-size:15px;font-weight:900;
+    pointer-events:none;transition:transform .7s ease-out,opacity .7s ease-out;}
+  .float-delta.bad{color:#FF7A6A;} .float-delta.good{color:var(--gold);}
+  /* 日志抽屉 */
+  .logtab{position:fixed;right:0;bottom:104px;z-index:8600;display:none;font-family:inherit;
+    writing-mode:vertical-rl;letter-spacing:3px;font-size:11px;padding:12px 6px;
+    color:var(--cream);background:rgba(20,12,7,.78);border:1px solid var(--line);
+    border-right:0;border-radius:9px 0 0 9px;box-shadow:-4px 0 12px rgba(0,0,0,.3);}
+  .logtab .logdot{writing-mode:horizontal-tb;position:absolute;left:-7px;top:-7px;min-width:15px;height:15px;
+    border-radius:8px;background:var(--red);color:#fff;font-size:9px;font-weight:800;display:none;
+    align-items:center;justify-content:center;padding:0 3px;}
+  .logmask{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.42);z-index:8650;
+    opacity:0;pointer-events:none;transition:opacity .26s;}
+  .logmask.on{opacity:1;pointer-events:auto;}
+  .logdrawer{position:fixed;right:0;top:0;height:100%;width:370px;max-width:88vw;z-index:8700;
+    display:flex;flex-direction:column;background:#241811;border-left:1px solid rgba(255,210,74,.25);
+    transform:translateX(101%);transition:transform .28s cubic-bezier(.3,.9,.2,1);
+    box-shadow:-14px 0 30px rgba(0,0,0,.5);}
+  .logdrawer.on{transform:none;}
+  .lg-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:14px 14px 10px;border-bottom:1px solid var(--line);}
+  .lg-head b{font-size:15px;letter-spacing:1px;color:var(--head);}
+  .lg-speed{margin-left:auto;font-size:11px;padding:4px 9px;border-radius:999px;font-family:inherit;
+    background:rgba(255,210,74,.14);color:var(--gold);border:1px solid rgba(255,210,74,.35);}
+  .lg-x{width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;font-family:inherit;
+    background:rgba(255,246,228,.06);border:1px solid var(--line);color:var(--cream);}
+  .lg-filter{flex:0 0 auto;display:flex;gap:7px;padding:9px 14px;border-bottom:1px solid var(--line);}
+  .lg-f{font-size:11.5px;padding:5px 11px;border-radius:999px;font-family:inherit;
+    background:rgba(255,246,228,.05);border:1px solid var(--line);color:var(--sub);}
+  .lg-f.on{background:rgba(255,210,74,.16);border-color:rgba(255,210,74,.5);color:var(--gold);}
+  .lg-body{flex:1;overflow-y:auto;padding:8px 12px 14px;-webkit-overflow-scrolling:touch;}
+  .lg-round{font-size:10.5px;letter-spacing:2px;color:var(--dim);margin:10px 0 6px;text-align:center;}
+  .lg-ev{font-size:11.5px;line-height:1.6;padding:5px 8px 5px 9px;margin-bottom:4px;border-radius:7px;
+    border-left:2px solid rgba(255,255,255,.14);background:rgba(255,246,228,.035);color:var(--cream);}
+  .lg-ev b{color:var(--head);}
+  .lg-ev em{font-style:normal;color:var(--gold);font-weight:800;}
+  .lg-ev i{font-style:normal;color:var(--sub);}
+  .lg-ev.me{border-left-color:var(--gold);background:rgba(255,210,74,.08);}
+  .lg-ev.take{border-left-color:var(--red);background:rgba(216,52,42,.10);}
+  .lg-ev.warn{border-left-color:#FFB020;}
+  .lg-ev.ok{border-left-color:#7E9A6B;}
+  .lg-ev.sys{border-left-color:#4B8BD6;color:var(--sub);}
+  .lg-tag{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:5px;margin-left:3px;
+    background:rgba(255,176,32,.18);color:#FFB020;}
+  .lg-empty{font-size:11.5px;color:var(--dim);line-height:1.7;padding:20px 6px;text-align:center;}
+  .lg-foot{flex:0 0 auto;padding:10px 12px 14px;border-top:1px solid var(--line);}
+  .lg-foot .btn{width:100%;padding:11px;font-size:13.5px;}
 
   /* ===== 弹层输入框 ===== */
   .inp{
@@ -722,6 +790,23 @@
 
 <div class="mask" id="mask"><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast"></div>
+
+<button class="logtab" id="log-tab">日志<span class="logdot" id="log-dot"></span></button>
+<div class="logmask" id="log-mask"></div>
+<aside class="logdrawer" id="log-drawer">
+  <div class="lg-head">
+    <b>对局日志</b>
+    <button class="lg-speed" id="log-speed">标准 1x</button>
+    <button class="lg-x" id="log-close">&times;</button>
+  </div>
+  <div class="lg-filter" id="log-filter">
+    <button class="lg-f on" data-f="all">全部</button>
+    <button class="lg-f" data-f="me">我</button>
+    <button class="lg-f" data-f="take">只看吃牌</button>
+  </div>
+  <div class="lg-body" id="log-body"></div>
+  <div class="lg-foot"><button class="btn plain" id="log-copy">复制本局日志</button></div>
+</aside>
 
 <script type="text/plain" id="ntwSecp">
 /*! noble-secp256k1 - MIT License (c) 2019 Paul Miller (paulmillr.com) */
@@ -1830,17 +1915,17 @@ function placeCard(rows, card, choose){
     }
     const took = rows[idx].slice();
     rows[idx] = [card];
-    return { row: idx, took: took, full: false };
+    return { row: idx, took: took, full: false, why: 'force' };
   }
   legal.sort(function(a, b){ return b.last - a.last; });
   const idx = legal[0].i;
   if (rows[idx].length >= 5){
     const took = rows[idx].slice();
     rows[idx] = [card];
-    return { row: idx, took: took, full: true };
+    return { row: idx, took: took, full: true, why: 'full' };
   }
   rows[idx].push(card);
-  return { row: idx, took: null, full: false };
+  return { row: idx, took: null, full: false, why: 'ok' };
 }
 function resolveOrder(plays){
   return plays.slice().sort(function(a, b){ return a.card.v - b.card.v; });
@@ -2165,6 +2250,9 @@ function show(id){
   const el = $('s-' + id);
   if (el) el.classList.add('on');
   if (id === 'game') layoutSizes();
+  const lt = document.getElementById('log-tab');
+  if (lt) lt.style.display = (id === 'game' && typeof MODE !== 'undefined' && MODE === 'mp') ? 'block' : 'none';
+  if (id !== 'game'){ const dr = document.getElementById('log-drawer'); if (dr) dr.classList.remove('on'); }
 }
 
 document.querySelectorAll('[data-back]').forEach(function(b){
@@ -3245,6 +3333,7 @@ function onNetMsg(m, pid){
   }
   if (m.t === 'go'){
     MODE = 'mp'; MPsel = null; V = null;
+    logReset();
     MPanimating = false; mpQueue = null;
     if (rejoinTimer){ clearTimeout(rejoinTimer); rejoinTimer = null; }
     hideMask();
@@ -3252,6 +3341,7 @@ function onNetMsg(m, pid){
     $('hdr-room').textContent = NET.room;
     show('game');
     $('hand').innerHTML = '';
+    $('strip').classList.remove('play');
     $('strip').innerHTML = '<span class="placeholder">等待发牌…</span>';
     return;
   }
@@ -3462,6 +3552,7 @@ $('btn-lobby-action').addEventListener('click', function(){
    ============================================================ */
 function hostStart(){
   if (!NET.players.length) return;
+  logReset();
   const ps = NET.players.filter(function(p){ return !p.off; }).slice(0, MAX_SEATS);
   if (!ps.length) return;
   const deck = shuffle(makeDeck());
@@ -3519,6 +3610,7 @@ function hostAc(cid, v){
   const k = s.hand.findIndex(function(c){ return c.v === v; });
   if (k < 0) return;
   s.pending = s.hand.splice(k, 1)[0];
+  s.auto = false;
   s.lastSeen = Date.now();
   s.connected = true;
   hostPush(null);
@@ -3558,6 +3650,8 @@ function hostResolve(){
   const steps = [];
   order.forEach(function(pl){
     const seat = HG.seats[pl.i];
+    const before = HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); });
+    const wasAuto = !!seat.auto;
     const res = placeCard(HG.rows, pl.card, null);
     let dmg = 0;
     if (res.took){
@@ -3570,9 +3664,12 @@ function hostResolve(){
       }
     }
     seat.pending = null;
+    seat.auto = false;
     steps.push({
       i: pl.i, v: pl.card.v, row: res.row, dmg: dmg,
       hp: seat.hp, out: !!seat.out,
+      why: res.why || 'ok', auto: wasAuto,
+      preRow: before[res.row] || [],
       took: res.took ? res.took.map(function(c){ return c.v; }) : [],
       rows: HG.rows.map(function(r){ return r.map(function(c){ return c.v; }); })
     });
@@ -3663,6 +3760,7 @@ function applyGS(p){
   if (p.to && p.to !== NET.cid) return;
   if (MPanimating){ mpQueue = p; return; }
   const roundChanged = V && p.round !== V.round;
+  const prevRows = (V && V.rows) ? V.rows : null;
   NET.myIdx = p.i;
   V = {
     i: p.i, mode: p.mode || 'classic', round: p.round, turn: p.turn, phase: p.phase, over: !!p.over,
@@ -3678,8 +3776,16 @@ function applyGS(p){
     show('game');
   }
   if (roundChanged){ hideMask(); MPsel = null; }
-  if (p.anim) playMPAnim(p);
-  else { renderMP(); }
+  if (p.anim) playMPAnim(p, prevRows);
+  else {
+    renderMP();
+    logConnDiff();
+    if (!MPLOG.length){
+      logAdd({ round: V.round, cls: 'sys', me: false, take: false,
+        html: (V.mode === 'surv' ? '生存模式 · 每人 66 血' : '经典模式 · 66 分封顶') + ' · ' + V.seats.length + ' 人开局',
+        plain: (V.mode === 'surv' ? '生存模式 66 血' : '经典模式 66 分') + '，' + V.seats.length + ' 人开局' });
+    }
+  }
 }
 
 function renderMP(){
@@ -3728,6 +3834,7 @@ function renderBoardV(rowsV, freshV){
 
 function renderStripMP(){
   const box = $('strip');
+  if (box) box.classList.remove('play');
   if (!V || V.phase !== 'collect'){ box.innerHTML = ''; return; }
   let html = '';
   V.seats.forEach(function(s, i){
@@ -3808,6 +3915,7 @@ function mpSubmit(){
   if (NET.host) hostAc(NET.cid, v);
   else netSend({ t: 'ac', cid: NET.cid, v: v });
   V.seats[V.i].pending = true;
+  V.hand = V.hand.filter(function(c){ return c.v !== v; });
   MPsel = null;
   renderMP();
   const hb = $('hand');
@@ -3878,70 +3986,412 @@ function nameOf(i){
   return '玩家';
 }
 
-async function playMPAnim(p){
+/* ============================================================
+   结算播放引擎 v3.2
+   翻牌 → 从小到大排序 → 逐张落桌 → 判定说明 → 整行叠起 → 飞向吃牌者 → 结算
+   所有时长只受「结算动画速度」影响，不受设置里的动画速度影响
+   ============================================================ */
+var SPD = 'std';
+try { var _sp = localStorage.getItem('ntw_spd'); if (_sp === 'slow' || _sp === 'std' || _sp === 'fast') SPD = _sp; } catch(e){}
+var SPD_MUL = { slow: 1.55, std: 1, fast: 0.62 };
+function pms(v){ return Math.max(1, Math.round(v * (SPD_MUL[SPD] || 1))); }
+function pdelay(v){ return new Promise(function(r){ setTimeout(r, pms(v)); }); }
+function spdLabel(){ return SPD === 'slow' ? '慢 1.5x' : SPD === 'fast' ? '快 0.6x' : '标准 1x'; }
+function cycleSpd(){
+  SPD = SPD === 'std' ? 'slow' : SPD === 'slow' ? 'fast' : 'std';
+  try { localStorage.setItem('ntw_spd', SPD); } catch(e){}
+  var b = $('log-speed'); if (b) b.textContent = spdLabel();
+  toast('结算动画：' + spdLabel());
+}
+
+function nmSeat(i){ return (V && V.seats && V.seats[i]) ? V.seats[i].name : '玩家'; }
+function rowsOfCards(rows){ return rows.map(function(r){ return r.map(function(v){ return cardOf(typeof v === 'number' ? v : v.v); }); }); }
+
+/* ---------- 日志 ---------- */
+var MPLOG = [], logFilter = 'all', logUnread = 0, CONNSTATE = {};
+function logReset(){
+  MPLOG = []; CONNSTATE = {}; logUnread = 0;
+  var d = $('log-dot'); if (d) d.style.display = 'none';
+  renderLog();
+}
+function logAdd(e){
+  MPLOG.push(e);
+  if (MPLOG.length > 260) MPLOG.splice(0, MPLOG.length - 260);
+  var dr = $('log-drawer');
+  if (!dr || !dr.classList.contains('on')){
+    logUnread++;
+    var d = $('log-dot');
+    if (d){ d.style.display = 'flex'; d.textContent = logUnread > 9 ? '9+' : String(logUnread); }
+  }
+  renderLog();
+}
+function renderLog(){
+  var body = $('log-body');
+  if (!body) return;
+  if (!MPLOG.length){
+    body.innerHTML = '<div class="lg-empty">还没有记录。开局后这里会显示每一张牌落在哪、为什么吃牌、扣了多少。</div>';
+    return;
+  }
+  var h = '', last = null;
+  MPLOG.forEach(function(e){
+    if (logFilter === 'me' && !e.me) return;
+    if (logFilter === 'take' && !e.take) return;
+    if (e.round !== last){ h += '<div class="lg-round">第 ' + e.round + ' 轮</div>'; last = e.round; }
+    h += '<div class="lg-ev ' + (e.cls || '') + '">' + e.html + '</div>';
+  });
+  body.innerHTML = h || '<div class="lg-empty">当前筛选下没有记录。</div>';
+  body.scrollTop = body.scrollHeight;
+}
+function logPlayStep(st){
+  var me = (V && st.i === V.i);
+  logAdd({ round: V.round, cls: 'p' + (me ? ' me' : ''), me: me, take: false,
+    html: '<b>' + esc(nmSeat(st.i)) + '</b> 打出 <em>' + st.v + '</em> → 第 ' + (st.row + 1) + ' 行' +
+          (st.auto ? '<i class="lg-tag">超时自动</i>' : ''),
+    plain: nmSeat(st.i) + ' 打出 ' + st.v + ' 落第 ' + (st.row + 1) + ' 行' + (st.auto ? '（超时/托管自动出牌）' : '') });
+  if (st.took && st.took.length){
+    var surv = V.mode === 'surv';
+    var whyTxt = st.why === 'force' ? '强制吃' : '收走';
+    var whyTip = st.why === 'force' ? '（比所有尾牌都小，系统自动挑了牛头最少的一行）'
+               : st.why === 'full' ? '（这一行已满 5 张）' : '';
+    logAdd({ round: V.round, cls: 'take' + (me ? ' me' : ''), me: me, take: true,
+      html: '<b>' + esc(nmSeat(st.i)) + '</b> ' + whyTxt + ' 第 ' + (st.row + 1) + ' 行 ' +
+            '<i>' + st.took.join('·') + '</i> 合 <em>' + st.dmg + '</em> 牛头' +
+            (surv ? '，−' + st.dmg + ' 血 → 剩 ' + st.hp + (st.out ? '，出局' : '') : '') +
+            '<i style="display:block;font-size:10.5px">' + whyTip + '</i>',
+      plain: nmSeat(st.i) + ' ' + whyTxt + ' 第 ' + (st.row + 1) + ' 行 [' + st.took.join(',') + '] 共 ' +
+             st.dmg + ' 个牛头' + (surv ? '，扣 ' + st.dmg + ' 血剩 ' + st.hp + (st.out ? '，出局' : '') : '') + whyTip });
+  }
+}
+function logConnDiff(){
+  if (!V || !V.seats) return;
+  V.seats.forEach(function(s, i){
+    var now = !!s.connected;
+    var prev = CONNSTATE[i];
+    if (prev === undefined){ CONNSTATE[i] = now; return; }
+    if (prev === now) return;
+    CONNSTATE[i] = now;
+    logAdd({ round: V.round, cls: now ? 'ok' : 'warn', me: i === V.i, take: false,
+      html: '<b>' + esc(s.name) + '</b> ' + (now ? '重连回来' : '掉线了（60 秒内可回）'),
+      plain: s.name + (now ? ' 重连回来' : ' 掉线了（60 秒内可回）') });
+  });
+}
+function logText(){
+  var out = ['牛头王 对局日志 · ' + new Date().toLocaleString('zh-CN') + ' · ' + (V ? V.mode : '')];
+  var last = null;
+  MPLOG.forEach(function(e){
+    if (e.round !== last){ out.push('—— 第 ' + e.round + ' 轮 ——'); last = e.round; }
+    out.push('· ' + e.plain);
+  });
+  return out.join('\n');
+}
+function copyLog(){
+  var t = logText(), ok = false;
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    ok = document.execCommand('copy'); ta.remove();
+  } catch(e){}
+  if (ok){ toast('日志已复制，可直接发给我'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast('日志已复制，可直接发给我'); },
+      function(){ toast('复制失败，可加微信截图'); });
+  } else toast('复制失败');
+}
+function openLog(){
+  var d = $('log-drawer'), m = $('log-mask');
+  if (!d) return;
+  d.classList.add('on'); if (m) m.classList.add('on');
+  logUnread = 0; var dot = $('log-dot'); if (dot) dot.style.display = 'none';
+  renderLog();
+}
+function closeLog(){
+  var d = $('log-drawer'), m = $('log-mask');
+  if (d) d.classList.remove('on'); if (m) m.classList.remove('on');
+}
+
+/* ---------- 播放原子 ---------- */
+function stripHTMLOf(list){
+  var h = '';
+  list.forEach(function(sl){
+    h += '<div class="slotbox' + (sl.done ? ' done' : '') + (sl.live ? ' live' : '') + '" data-seat="' + sl.i + '">' +
+           (sl.ord ? '<i class="ord">' + sl.ord + '</i>' : '') +
+           '<div class="who">' + esc(nmSeat(sl.i)) + '</div>' +
+           (sl.face ? cardHTML(cardOf(sl.v)) : '<div class="card back"></div>') +
+         '</div>';
+  });
+  return h;
+}
+function ghostAt(el, outer, w, h){
+  var g = document.createElement('div');
+  g.style.cssText = 'position:fixed;z-index:8300;pointer-events:none;left:' + el.left + 'px;top:' + el.top +
+                    'px;width:' + w + 'px;height:' + h + 'px;';
+  g.innerHTML = outer;
+  var inner = g.firstChild;
+  if (inner){ inner.style.width = w + 'px'; inner.style.height = h + 'px'; }
+  document.body.appendChild(g);
+  return g;
+}
+function flight(g, to, dur, rot, scaleTo){
+  return new Promise(function(res){
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        var f = g.getBoundingClientRect();
+        var dx = to.left + to.width / 2 - (f.left + f.width / 2);
+        var dy = to.top + to.height / 2 - (f.top + f.height / 2);
+        var sc = scaleTo || Math.max(.72, Math.min(1.1, to.width / Math.max(1, f.width)));
+        g.style.transition = 'transform ' + dur + 'ms cubic-bezier(.25,.7,.3,1), opacity ' + dur + 'ms ease-in';
+        g.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ') rotate(' + (rot || 0) + 'deg)';
+        setTimeout(res, dur);
+      });
+    });
+  });
+}
+function floatDelta(chip, txt, cls){
+  if (!chip) return;
+  var r = chip.getBoundingClientRect();
+  var d = document.createElement('div');
+  d.className = 'float-delta ' + (cls || '');
+  d.textContent = txt;
+  d.style.left = (r.left + r.width * .5) + 'px';
+  d.style.top = (r.top - 4) + 'px';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      d.style.transform = 'translate(-50%,-26px)';
+      d.style.opacity = '0';
+    });
+  });
+  setTimeout(function(){ d.remove(); }, 800);
+}
+
+/* ---------- 主播放 ---------- */
+async function playMPAnim(p, prevRows){
   MPanimating = true;
   MPsel = null;
-  const names = V ? V.seats.map(function(s){ return s.name; }) : [];
+  renderBarMP();
+  var anim = p.anim || { plays: [], steps: [] };
+  var plays = (anim.plays || []).slice();
+  var strip = $('strip');
+  strip.classList.add('play');
+  $('hint').textContent = '本轮结算中 · 右侧「日志」可查每一步';
 
-  // 1) 亮牌
-  let html = '';
-  p.anim.plays.slice().sort(function(a, b){ return a.v - b.v; }).forEach(function(pl, k){
-    html += '<div class="slotbox" data-strip="' + pl.i + '">' +
-              '<i class="ord">' + (k + 1) + '</i>' +
-              '<div class="who">' + esc(names[pl.i] || '') + '</div>' + cardHTML(cardOf(pl.v)) +
-            '</div>';
-  });
-  $('strip').innerHTML = html;
-  $('hint').textContent = '亮牌';
-  $('btn-play').disabled = true;
-  const mine = p.anim.plays.find(function(x){ return x.i === p.i; });
+  /* --- 1) 逐张翻牌（按座位顺序） --- */
+  var bySeat = plays.slice().sort(function(a, b){ return a.i - b.i; });
+  strip.innerHTML = stripHTMLOf(bySeat.map(function(pl){ return { i: pl.i, v: pl.v, face: false }; }));
+  var mine = plays.filter(function(x){ return x.i === p.i; })[0];
   if (mine && V) V.hand = V.hand.filter(function(c){ return c.v !== mine.v; });
   renderHandMP();
-  await sleep(680);
+  await pdelay(220);
+  for (var k = 0; k < bySeat.length; k++){
+    var pl = bySeat[k];
+    var slot = strip.querySelector('.slotbox[data-seat="' + pl.i + '"]');
+    if (slot){
+      slot.classList.add('live');
+      slot.innerHTML = '<div class="who">' + esc(nmSeat(pl.i)) + '</div>' + cardHTML(cardOf(pl.v), 'flip');
+    }
+    $('hint').textContent = '翻牌 ' + (k + 1) + '/' + bySeat.length + ' · ' + nmSeat(pl.i);
+    await pdelay(90);
+  }
+  await pdelay(200);
+  strip.querySelectorAll('.slotbox').forEach(function(el){ el.classList.remove('live'); });
 
-  // 2) 逐张落桌
-  for (const st of p.anim.steps){
-    document.querySelectorAll('.strip .slotbox').forEach(function(el){ el.classList.remove('live'); });
-    const box = document.querySelector('[data-strip="' + st.i + '"]');
-    if (box) box.classList.add('live');
-    const preRow = (st.took && st.took.length) ? $('row-' + st.row) : null;
-    const preCards = preRow ? Array.prototype.slice.call(preRow.querySelectorAll('.card')) : null;
-    renderBoardV(st.rows.map(function(r){ return r.map(function(v){ return cardOf(v); }); }), st.v);
-    const rowEl = $('row-' + st.row);
+  /* --- 2) 按从小到大的顺序重排 --- */
+  var sorted = plays.slice().sort(function(a, b){ return a.v - b.v; });
+  var rects = {};
+  strip.querySelectorAll('.slotbox').forEach(function(el){ rects[el.dataset.seat] = el.getBoundingClientRect(); });
+  strip.innerHTML = stripHTMLOf(sorted.map(function(pl, idx){ return { i: pl.i, v: pl.v, face: true, ord: idx + 1 }; }));
+  var nodes = Array.prototype.slice.call(strip.querySelectorAll('.slotbox'));
+  nodes.forEach(function(el){
+    var old = rects[el.dataset.seat];
+    if (!old) return;
+    var now = el.getBoundingClientRect();
+    var dx = old.left - now.left, dy = old.top - now.top;
+    if (!dx && !dy) return;
+    el.style.transition = 'none';
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  });
+  void strip.offsetWidth;
+  nodes.forEach(function(el){
+    el.style.transition = 'transform ' + pms(460) + 'ms cubic-bezier(.3,.9,.2,1)';
+    el.style.transform = '';
+  });
+  $('hint').textContent = '按从小到大排序';
+  await pdelay(520);
+
+  /* --- 3) 逐张落桌 --- */
+  var cur = (prevRows && prevRows.length === 4 ? prevRows : p.rows).map(function(r){
+    return r.map(function(c){ return (typeof c === 'number' ? c : c.v); });
+  });
+  var steps = anim.steps || [];
+  for (var si = 0; si < steps.length; si++){
+    var st = steps[si];
+    var pre = (cur[st.row] || []).slice();
+    var rowEl = $('row-' + st.row);
+    var srcCard = strip.querySelector('.slotbox[data-seat="' + st.i + '"] .card');
+    var chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
     if (rowEl) rowEl.classList.add('target');
-    await sleep(250);
-    if (rowEl) rowEl.classList.remove('target');
-    const fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
-    if (fresh) fresh.classList.add('pop');
-    if (st.took && st.took.length){
-      let b = 0;
-      st.took.forEach(function(v){ b += BULL(v); });
-      const surv = V && V.mode === 'surv';
-      toast((names[st.i] || '玩家') + (surv ? ' 吃了 ' + b + ' 个牛头 −' + b + ' 血' : ' 收走 ' + b + ' 个牛头'));
-      if (surv && typeof st.hp === 'number'){
-        const s2 = V.seats[st.i];
-        if (s2){ s2.hp = st.hp; if (st.out) s2.out = true; }
-        const chip = document.querySelector('.chip[data-seat="' + st.i + '"]');
-        if (chip){
-          const bEl = chip.querySelector('b');
-          if (bEl) bEl.textContent = st.hp + ' 血';
-          if (st.out){ chip.classList.add('out'); toast((names[st.i] || '玩家') + ' 血量归零，出局'); }
-        }
-      }
-      if (box) box.classList.add('done');
-      if (preCards && preCards.length) await sleep(flyCards(preCards, st.i));
-      else await sleep(300);
+    if (chip) chip.classList.add('acting');
+    $('hint').textContent = nmSeat(st.i) + ' 打出 ' + st.v + ' → 第 ' + (st.row + 1) + ' 行';
+    var slotEl = rowEl ? rowEl.querySelector('.slot') : null;
+    if (srcCard && slotEl){
+      var from = srcCard.getBoundingClientRect();
+      var to = slotEl.getBoundingClientRect();
+      var g = ghostAt(from, cardHTML(cardOf(st.v)), from.width, from.height);
+      if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
+      await pdelay(40);
+      await flight(g, to, pms(400), 3, 1.12);
+      g.remove();
     } else {
-      await sleep(110);
+      await pdelay(300);
+    }
+    cur[st.row] = pre.concat([st.v]);
+    renderBoardV(rowsOfCards(cur), st.v);
+    var fresh = document.querySelector('.card[data-fresh="' + st.v + '"]');
+    if (fresh) fresh.classList.add('pop');
+    var doneSlot = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
+    if (doneSlot) doneSlot.classList.add('done');
+    var rowNow = $('row-' + st.row);
+    if (rowNow) rowNow.classList.remove('target');
+    if (chip) chip.classList.remove('acting');
+    logPlayStep(st);
+    await pdelay(170);
+
+    if (st.took && st.took.length){
+      var nPile = pre.length + 1;
+      verdictCard(st, nPile);
+      await pdelay(260);
+      await pileRow(st.row, nPile);
+      await flyPile(st.row, st.i, nPile, chip);
+      cur[st.row] = [st.v];
+      renderBoardV(rowsOfCards(cur));
+      await settleStep(st, chip);
     }
   }
+  await pdelay(180);
 
-  // 3) 终态
+  /* --- 4) 终态 --- */
+  strip.classList.remove('play');
   MPanimating = false;
   applyGSPlain(p);
   if (p.anim.roundEnd) showMPRoundEnd(p.anim.roundEnd);
-  if (mpQueue){ const q = mpQueue; mpQueue = null; applyGS(q); }
+  if (mpQueue){ var q = mpQueue; mpQueue = null; applyGS(q); }
 }
+
+function verdictCard(st, nPile){
+  var why = st.why === 'force'
+    ? '比每一行尾牌都小 → 必须吃一行（系统挑了牛头最少的第 ' + (st.row + 1) + ' 行）'
+    : st.why === 'full'
+    ? '第 ' + (st.row + 1) + ' 行已满 5 张 → 收走整行'
+    : '第 ' + (st.row + 1) + ' 行被收走';
+  var d = document.createElement('div');
+  d.className = 'verdict';
+  d.innerHTML = '<b>' + esc(nmSeat(st.i)) + '</b> ' + why +
+                '<i>' + (st.preRow || []).join(' · ') + ' + ' + st.v + ' = ' + nPile + ' 张 · 合 ' + st.dmg + ' 个牛头</i>';
+  document.body.appendChild(d);
+  setTimeout(function(){
+    d.classList.add('gone');
+    setTimeout(function(){ d.remove(); }, 340);
+  }, pms(1500));
+}
+
+async function pileRow(rowIdx, nPile){
+  var row = $('row-' + rowIdx);
+  if (!row) return;
+  var cards = Array.prototype.slice.call(row.querySelectorAll('.card'));
+  if (!cards.length) return;
+  var first = cards[0].getBoundingClientRect();
+  cards.forEach(function(c, idx){
+    var r = c.getBoundingClientRect();
+    c.style.transition = 'transform ' + pms(340) + 'ms cubic-bezier(.3,.9,.2,1)';
+    c.style.transform = 'translate(' + (first.left - r.left + idx * 2) + 'px,' +
+                        (first.top - r.top - idx * 2) + 'px) rotate(' +
+                        ((idx - (cards.length - 1) / 2) * 1.6) + 'deg)';
+    c.style.zIndex = String(idx + 1);
+  });
+  var badge = document.createElement('div');
+  badge.className = 'pile-badge';
+  badge.textContent = '×' + nPile;
+  badge.style.left = (first.left + first.width * .5) + 'px';
+  badge.style.top = (first.top - 6) + 'px';
+  document.body.appendChild(badge);
+  $('hint').textContent = '整行叠起 · 共 ' + nPile + ' 张';
+  await pdelay(360);
+}
+
+async function flyPile(rowIdx, seatIdx, nPile, chip){
+  var row = $('row-' + rowIdx);
+  var badge = document.querySelector('.pile-badge');
+  var first = row ? row.querySelector('.card') : null;
+  var chipEl = chip || document.querySelector('.chip[data-seat="' + seatIdx + '"]');
+  if (!first || !chipEl){ if (badge) badge.remove(); return; }
+  var from = first.getBoundingClientRect();
+  var to = chipEl.getBoundingClientRect();
+  var g = ghostAt(from, '<div class="pile-ghost"><span>×' + nPile + '</span></div>', from.width, from.height);
+  row.style.transition = 'opacity .22s';
+  row.style.opacity = '0';
+  if (badge) badge.remove();
+  $('hint').textContent = '整叠牌飞向 ' + nmSeat(seatIdx);
+  chipEl.classList.add('shake');
+  setTimeout(function(){ chipEl.classList.remove('shake'); }, 520);
+  await flight(g, to, pms(430), -6, .14);
+  g.remove();
+  row.style.opacity = '';
+}
+
+async function settleStep(st, chip){
+  var chipEl = chip || document.querySelector('.chip[data-seat="' + st.i + '"]');
+  var surv = V && V.mode === 'surv';
+  var seat = V && V.seats ? V.seats[st.i] : null;
+  if (seat){ if (typeof st.hp === 'number') seat.hp = st.hp; if (st.out) seat.out = true; }
+  if (chipEl){
+    var bEl = chipEl.querySelector('b');
+    if (surv){
+      if (bEl) bEl.textContent = st.hp + ' 血';
+      if (st.out){
+        chipEl.classList.add('out');
+        var rb0 = chipEl.querySelector('.rb');
+        if (rb0) rb0.outerHTML = '<span class="rb w3">出局</span>';
+      }
+      floatDelta(chipEl, '-' + st.dmg, 'bad');
+    } else {
+      var rb = chipEl.querySelector('.rb');
+      if (rb && st.dmg){
+        var cur0 = parseInt((rb.textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
+        var nv = cur0 + st.dmg;
+        rb.textContent = '+' + nv;
+        rb.className = 'rb ' + rbCls(nv);
+      }
+      floatDelta(chipEl, '+' + st.dmg, 'good');
+    }
+  }
+  $('hint').textContent = surv
+    ? nmSeat(st.i) + ' 扣 ' + st.dmg + ' 血 · 剩 ' + st.hp + (st.out ? ' · 出局' : '')
+    : nmSeat(st.i) + ' 收走 ' + st.dmg + ' 个牛头';
+  if (st.out) toast(nmSeat(st.i) + ' 血量归零，出局');
+  await pdelay(340);
+}
+
+function bindLogUI(){
+  var tab = $('log-tab'), close = $('log-close'), mask = $('log-mask'),
+      spd = $('log-speed'), cp = $('log-copy'), fl = $('log-filter');
+  if (tab) tab.addEventListener('click', openLog);
+  if (close) close.addEventListener('click', closeLog);
+  if (mask) mask.addEventListener('click', closeLog);
+  if (spd) spd.addEventListener('click', cycleSpd);
+  if (cp) cp.addEventListener('click', copyLog);
+  if (fl) fl.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.lg-f') : null;
+    if (!b) return;
+    logFilter = b.dataset.f;
+    fl.querySelectorAll('.lg-f').forEach(function(x){ x.classList.toggle('on', x === b); });
+    renderLog();
+  });
+  if (spd) spd.textContent = spdLabel();
+  renderLog();
+}
+if (document.readyState !== 'loading') setTimeout(bindLogUI, 0);
+else document.addEventListener('DOMContentLoaded', bindLogUI);
 
 function applyGSPlain(p){
   NET.myIdx = p.i;
@@ -3953,6 +4403,7 @@ function applyGSPlain(p){
     dl: p.dl || 0
   };
   renderMP();
+  logConnDiff();
 }
 
 function showMPRoundEnd(re){
@@ -3998,6 +4449,14 @@ function showMPRoundEnd(re){
     const a = $('btn-mp-again');
     if (a) a.addEventListener('click', function(){ hideMask(); hostStart(); });
   } else {
+    if (typeof logAdd === 'function' && V){
+      const brief = sorted.map(function(r){
+        return r.name + (surv ? '（剩' + r.hp + '血' : '（+' + r.got) + '）';
+      }).join(' · ');
+      logAdd({ round: V.round, cls: 'sys', me: false, take: false,
+        html: '第 ' + V.round + ' 轮结束 · ' + esc(brief),
+        plain: '第 ' + V.round + ' 轮结束：' + brief });
+    }
     FX.round();
     showMask('<h2>第 ' + V.round + ' 轮结束</h2>' +
       '<p class="desc">5 秒后自动发下一轮。</p>' +
@@ -4041,3 +4500,5 @@ loadShareWeb();
 </script>
 </body>
 </html>
+
+
