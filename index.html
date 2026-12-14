@@ -2965,6 +2965,8 @@ function fly(fromEl, toEl, card){
     const inner = ghost.querySelector('.card');
     inner.style.width = f.width + 'px';
     inner.style.height = f.height + 'px';
+    inner.style.setProperty('--cw', f.width + 'px');
+    inner.style.setProperty('--ch', f.height + 'px');
     document.body.appendChild(ghost);
     toEl.style.visibility = 'hidden';
     requestAnimationFrame(function(){
@@ -4159,7 +4161,11 @@ function ghostAt(el, outer, w, h){
                     'px;width:' + w + 'px;height:' + h + 'px;';
   g.innerHTML = outer;
   var inner = g.firstChild;
-  if (inner){ inner.style.width = w + 'px'; inner.style.height = h + 'px'; }
+  if (inner){
+    inner.style.width = w + 'px'; inner.style.height = h + 'px';
+    inner.style.setProperty('--cw', w + 'px');
+    inner.style.setProperty('--ch', h + 'px');
+  }
   document.body.appendChild(g);
   return g;
 }
@@ -4280,7 +4286,7 @@ async function playSettleAnim(o){
       const slotBox = strip.querySelector('.slotbox[data-seat="' + st.i + '"]');
       if (slotBox) slotBox.classList.add('done');
       await pdelay(40);
-      await flight(g, to, pms(400), 3, 1.12);
+      await flight(g, to, pms(400), 3, to.width / Math.max(1, from.width));
       g.remove();
     } else {
       await pdelay(300);
