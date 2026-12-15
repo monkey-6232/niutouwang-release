@@ -223,7 +223,7 @@
 
   /* ===== 对局 ===== */
   .game{display:none;flex-direction:column;gap:6px;}
-  .game.on{display:flex;}
+  .game.on{display:flex;overflow-y:auto;overscroll-behavior:contain;}
   .hdr{display:flex;align-items:center;gap:6px;padding:4px 2px 0;}
   .hdr .meta{flex:1;font-size:12px;color:var(--sub);text-align:left;}
   .hdr .meta b{color:var(--gold);font-size:13px;}
@@ -234,7 +234,7 @@
   }
   .hdr .btn.quiet{background:transparent;border-color:rgba(255,209,74,.18);color:var(--sub);padding:5px 9px;font-size:12px;}
 
-  .scores{display:flex;gap:7px;overflow-x:auto;padding:5px 8px 8px;scrollbar-width:none;}
+  .scores{display:flex;gap:7px;overflow-x:auto;padding:5px 8px 8px;scrollbar-width:none;flex:0 0 auto;}
   .scores::-webkit-scrollbar{display:none;}
   .chip{
     flex:0 0 auto;display:flex;align-items:center;gap:5px;
@@ -253,7 +253,7 @@
   }
   /* 顶部玩家栏：两行布局，名字在上、分数和本轮加成在下 */
   #scores .chip{
-    flex-direction:column;align-items:stretch;gap:2px;
+    flex:0 0 auto;flex-direction:column;align-items:stretch;gap:2px;
     padding:5px 9px 6px;border-radius:11px;min-width:56px;
   }
   #scores .chip .sc1{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.15;color:var(--sub);}
