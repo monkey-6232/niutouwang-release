@@ -234,7 +234,7 @@
   }
   .hdr .btn.quiet{background:transparent;border-color:rgba(255,209,74,.18);color:var(--sub);padding:5px 9px;font-size:12px;}
 
-  .scores{display:flex;gap:7px;overflow-x:auto;padding:6px 8px 14px;scrollbar-width:none;}
+  .scores{display:flex;gap:7px;overflow-x:auto;padding:5px 8px 8px;scrollbar-width:none;}
   .scores::-webkit-scrollbar{display:none;}
   .chip{
     flex:0 0 auto;display:flex;align-items:center;gap:5px;
@@ -247,10 +247,20 @@
   .chip.me .dot{background:var(--gold);box-shadow:0 0 6px rgba(255,210,74,.8);}
   .chip .cnt{font-size:10px;color:var(--dim);}
   .chip .rb{
-    position:absolute;bottom:-9px;right:-3px;font-size:10px;font-weight:800;line-height:1;letter-spacing:0;
-    color:#8E7C63;background:rgba(255,255,255,.07);border:1px solid rgba(20,12,7,.7);
-    border-radius:999px;padding:3px 5px;transition:background .18s,color .18s;
+    font-size:10px;font-weight:800;line-height:1;letter-spacing:0;
+    color:#8E7C63;background:rgba(255,255,255,.07);border:1px solid rgba(20,12,7,.55);
+    border-radius:999px;padding:2px 5px;transition:background .18s,color .18s;
   }
+  /* 顶部玩家栏：两行布局，名字在上、分数和本轮加成在下 */
+  #scores .chip{
+    flex-direction:column;align-items:stretch;gap:2px;
+    padding:5px 9px 6px;border-radius:11px;min-width:56px;
+  }
+  #scores .chip .sc1{display:flex;align-items:center;gap:4px;font-size:11px;line-height:1.15;color:var(--sub);}
+  #scores .chip .sc1 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px;}
+  #scores .chip .sc2{display:flex;align-items:center;gap:4px;line-height:1;}
+  #scores .chip .rb{position:static;font-size:9.5px;padding:1.5px 4px;}
+  #scores .chip .cnt{font-size:9.5px;}
   .chip .rb.w1{color:#3A2508;background:#FFD24A;}
   .chip .rb.w2{color:#FFF;background:#E8842A;}
   .chip .rb.w3{color:#FFF;background:#D8342A;box-shadow:0 0 7px rgba(216,52,42,.65);}
@@ -2861,8 +2871,8 @@ function renderScores(){
   S.seats.forEach(function(s, i){
     const got = bullsOf(s.roundTaken || []);
     html += '<div class="chip' + (s.human ? ' me' : '') + '" data-seat="' + i + '">' +
-              '<span class="dot"></span><span>' + s.name + '</span><b>' + s.total + '</b>' +
-              '<span class="rb ' + rbCls(got) + '">+' + got + '</span>' +
+              '<span class="sc1"><span class="dot"></span><span class="nm">' + s.name + '</span></span>' +
+              '<span class="sc2"><b>' + s.total + '</b><span class="rb ' + rbCls(got) + '">+' + got + '</span></span>' +
             '</div>';
   });
   const box = $('scores');
@@ -3824,10 +3834,13 @@ function renderMP(){
     const main = surv ? (s.hp | 0) : s.total;
     const unit = surv ? ' 血' : '';
     h += '<div class="chip' + (i === V.i ? ' me' : '') + (s.out ? ' out' : '') + '" data-seat="' + i + '">' +
-           '<span class="dot"></span><span>' + esc(s.name) + '</span><b>' + main + unit + '</b>' +
-           (s.out ? '<span class="rb w3">出局</span>'
-                  : '<span class="rb ' + rbCls(got) + '">+' + got + '</span>') +
-           '<span class="cnt">' + s.hand + '张</span>' + (s.connected ? '' : '<span class="cnt">离线</span>') +
+           '<span class="sc1"><span class="dot"></span><span class="nm">' + esc(s.name) + '</span>' +
+             '<span class="cnt">' + s.hand + '张</span>' + (s.connected ? '' : '<span class="cnt">离线</span>') +
+           '</span>' +
+           '<span class="sc2"><b>' + main + unit + '</b>' +
+             (s.out ? '<span class="rb w3">出局</span>'
+                    : '<span class="rb ' + rbCls(got) + '">+' + got + '</span>') +
+           '</span>' +
          '</div>';
   });
   const sbox = $('scores');
