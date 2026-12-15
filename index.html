@@ -4335,9 +4335,9 @@ async function playSettleAnim(o){
       if (rowNow) rowNow.classList.remove('piling');
       await pdelay(pms(140));
 
-      /* 再把这张牌从牌区放到该行首位 */
+      /* 再把这张牌从牌区飞进该行首位（与正常放牌同一套动画） */
       cur[st.row] = [st.v];
-      if (o.board) o.board(cur);
+      if (o.board) o.board(cur, st.v);
       const freshEl = document.querySelector('.card[data-fresh="' + st.v + '"]');
       if (freshEl && srcCard){
         freshEl.style.visibility = 'hidden';
@@ -4347,8 +4347,8 @@ async function playSettleAnim(o){
         if (srcCard.classList.contains('flip')) srcCard.classList.remove('flip');
         srcCard.classList.add('flying');
         if (slotBox){ slotBox.classList.remove('hold'); slotBox.classList.add('done'); }
-        await pdelay(30);
-        await flight(g, to, pms(380), 2, to.width / Math.max(1, from.width));
+        await pdelay(40);
+        await flight(g, to, pms(400), 3, to.width / Math.max(1, from.width));
         g.remove();
         freshEl.style.visibility = '';
       } else if (slotBox){
